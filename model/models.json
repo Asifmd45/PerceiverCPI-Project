@@ -10,5 +10,11 @@
       "checkpoint_dir": "results/kiba_np_fold0",
       "test_csv": "data/kiba_novel_pair/novel_pair_0_test.csv"
     }
+  },
+  "metz": {
+    "baseline": {
+      "checkpoint_dir": "results/metz_np_fold0",
+      "test_csv": "data/metz_novel_pair/novel_pair_0_test.csv"
+    }
   }
 }
