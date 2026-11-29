@@ -4,5 +4,11 @@
       "checkpoint_dir": "results/davis_np_fold0",
       "test_csv": "data/davis_novel_pair/novel_pair_0_test.csv"
     }
+  },
+  "kiba": {
+    "baseline": {
+      "checkpoint_dir": "results/kiba_np_fold0",
+      "test_csv": "data/kiba_novel_pair/novel_pair_0_test.csv"
+    }
   }
 }
