@@ -1,0 +1,7 @@
+﻿{
+  "davis": {
+    "baseline": {
+      "filename": "davis/model.pt"
+    }
+  }
+}
