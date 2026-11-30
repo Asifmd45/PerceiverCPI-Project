@@ -1,0 +1,15 @@
+rdkit==2026.3.6
+numpy==2.2.6
+pandas==2.3.3
+scikit-learn==1.7.2
+lifelines==0.30.0
+tape-proteins==0.5
+typed-argument-parser==1.12.0
+einops==0.8.2
+tqdm==4.70.1
+scipy==1.15.3
+descriptastorus==2.8.0
+huggingface_hub==2.5.0
+fastapi==0.162.5
+uvicorn==0.54.0
+python-multipart==0.0.32
