@@ -1,0 +1,177 @@
+:root {
+  color-scheme: light dark;
+
+  /* Clinical teal — light mode */
+  --bg: #F6FAF9;
+  --surface: #FFFFFF;
+  --surface-2: #EEF5F4;
+  --text: #0E2A2B;
+  --muted: #5B7475;
+  --border: #D5E3E1;
+  --primary: #0F766E;
+  --primary-hover: #0B5F58;
+  --on-primary: #FFFFFF;
+  --tint: #D6EFEB;
+
+  /* Secondary accent: Indigo */
+  --accent: #4F46E5;
+  --accent-hover: #4338CA;
+  --gradient-primary: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+
+  /* Semantic (WCAG AA on light surface) */
+  --success: #15803D;
+  --success-bg: #ECFDF5;
+  --warning: #92400E;
+  --warning-bg: #FFFBEB;
+  --warning-border: #F59E0B;
+  --error: #DC2626;
+  --error-bg: #FEF2F2;
+  --error-border: #FCA5A5;
+  --neutral: #374151;
+  --neutral-bg: #F3F4F6;
+  --neutral-border: #D1D5DB;
+
+  /* Elevation */
+  --shadow-sm: 0 1px 2px rgba(14, 42, 43, 0.05);
+  --shadow: 0 1px 3px rgba(14, 42, 43, 0.07), 0 6px 20px rgba(14, 42, 43, 0.05);
+  --inner-highlight: none;
+
+  /* Typography */
+  --font-sans: "Inter Variable", "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  --text-xs: 0.875rem;
+  /* 14px */
+  --text-sm: 1rem;
+  /* 16px */
+  --text-md: 1.125rem;
+  /* 18px */
+  --text-lg: 1.5rem;
+  /* 24px */
+  --text-xl: 2.25rem;
+  /* 36px */
+  --text-2xl: 3.5rem;
+  /* 56px */
+
+  /* Spacing (4px scale) */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-10: 40px;
+  --sp-12: 48px;
+
+  /* Radii & Layout */
+  --radius-card: 16px;
+  --radius-control: 8px;
+  --radius-pill: 9999px;
+  --container-max: 1280px;
+  --header-h: 64px;
+
+  /* Motion */
+  --transition: 150ms ease;
+  --transition-md: 180ms ease;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0A1516;
+    --surface: #11201F;
+    --surface-2: #172928;
+    --text: #E6F2F0;
+    --muted: #8FA9A7;
+    --border: #25403E;
+    --primary: #2DD4BF;
+    --primary-hover: #5EEAD4;
+    --on-primary: #062321;
+    --tint: #12332F;
+
+    --accent: #6366F1;
+    --accent-hover: #818CF8;
+
+    --success: #4ADE80;
+    --success-bg: #0D291C;
+    --warning: #FBBF24;
+    --warning-bg: #2B200B;
+    --warning-border: #D97706;
+    --error: #F87171;
+    --error-bg: #2D1214;
+    --error-border: #991B1B;
+    --neutral: #D1D5DB;
+    --neutral-bg: #1F2937;
+    --neutral-border: #374151;
+
+    --shadow-sm: none;
+    --shadow: none;
+    --inner-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  }
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #F6FAF9;
+  --surface: #FFFFFF;
+  --surface-2: #EEF5F4;
+  --text: #0E2A2B;
+  --muted: #5B7475;
+  --border: #D5E3E1;
+  --primary: #0F766E;
+  --primary-hover: #0B5F58;
+  --on-primary: #FFFFFF;
+  --tint: #D6EFEB;
+  --accent: #4F46E5;
+  --accent-hover: #4338CA;
+  --success: #15803D;
+  --success-bg: #ECFDF5;
+  --warning: #92400E;
+  --warning-bg: #FFFBEB;
+  --warning-border: #F59E0B;
+  --error: #DC2626;
+  --error-bg: #FEF2F2;
+  --error-border: #FCA5A5;
+  --neutral: #374151;
+  --neutral-bg: #F3F4F6;
+  --neutral-border: #D1D5DB;
+  --shadow-sm: 0 1px 2px rgba(14, 42, 43, 0.05);
+  --shadow: 0 1px 3px rgba(14, 42, 43, 0.07), 0 6px 20px rgba(14, 42, 43, 0.05);
+  --inner-highlight: none;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0A1516;
+  --surface: #11201F;
+  --surface-2: #172928;
+  --text: #E6F2F0;
+  --muted: #8FA9A7;
+  --border: #25403E;
+  --primary: #2DD4BF;
+  --primary-hover: #5EEAD4;
+  --on-primary: #062321;
+  --tint: #12332F;
+  --accent: #6366F1;
+  --accent-hover: #818CF8;
+  --success: #4ADE80;
+  --success-bg: #0D291C;
+  --warning: #FBBF24;
+  --warning-bg: #2B200B;
+  --warning-border: #D97706;
+  --error: #F87171;
+  --error-bg: #2D1214;
+  --error-border: #991B1B;
+  --neutral: #D1D5DB;
+  --neutral-bg: #1F2937;
+  --neutral-border: #374151;
+  --shadow-sm: none;
+  --shadow: none;
+  --inner-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --transition: 0ms linear;
+    --transition-md: 0ms linear;
+  }
+}

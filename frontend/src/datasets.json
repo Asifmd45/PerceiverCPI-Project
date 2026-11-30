@@ -1,0 +1,23 @@
+{
+  "davis": {
+    "label": "Davis",
+    "min": 5.0,
+    "max": 9.7447,
+    "scaleLabel": "pKd (5.0 – 9.7)",
+    "description": "Kinase inhibitor dissociation constants on the pKd scale (-log10 Kd). Values near 5.0 indicate non-binders; 8.0+ indicates strong binding."
+  },
+  "kiba": {
+    "label": "KIBA",
+    "min": 9.1,
+    "max": 15.3,
+    "scaleLabel": "KIBA score (9.1 – 15.3)",
+    "description": "Integrated kinase inhibitor bioactivity score combining Ki, Kd, and IC50. Higher values indicate stronger binding affinity."
+  },
+  "metz": {
+    "label": "Metz",
+    "min": 4.0,
+    "max": 9.2,
+    "scaleLabel": "pKi (4.0 – 9.2)",
+    "description": "Kinase inhibition constants on the pKi scale (-log10 Ki). Higher values indicate stronger inhibition."
+  }
+}
