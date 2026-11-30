@@ -34,6 +34,7 @@ MODELS_JSON_PATH = os.path.join(BACKEND_DIR, "models.json")
 HF_MODEL_REPO = os.environ.get("HF_MODEL_REPO", "asif45/perceivercpi-checkpoints")
 HF_CACHE_DIR = os.environ.get("HF_CACHE_DIR", os.path.join(BACKEND_DIR, ".hf_cache"))
 LOCAL_CHECKPOINT_ROOT = os.environ.get("LOCAL_CHECKPOINT_ROOT", "").strip()
+MAX_BATCH_ROWS = int(os.environ.get("MAX_BATCH_ROWS", "200"))
 
 SEQUENCE_LENGTH = 500
 MORGAN_RADIUS = 2
@@ -186,6 +187,31 @@ def health():
     return {"status": "ok"}
 
 
+@app.get("/debug/memory")
+def debug_memory():
+    rss_mb: Optional[float] = None
+    peak_rss_mb: Optional[float] = None
+
+    try:
+        with open("/proc/self/status", "r", encoding="utf-8") as f:
+            for line in f:
+                if line.startswith("VmRSS:"):
+                    kb = int(line.split()[1])
+                    rss_mb = round(kb / 1024.0, 2)
+                    break
+    except OSError:
+        pass
+
+    try:
+        import resource  # type: ignore[import-not-found]
+        kb = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+        peak_rss_mb = round(kb / 1024.0, 2)
+    except Exception:
+        pass
+
+    return {"rss_mb": rss_mb, "peak_rss_mb": peak_rss_mb}
+
+
 @app.get("/models")
 def list_models():
     registry = load_registry()
@@ -207,8 +233,6 @@ async def predict_batch(
     dataset: str = Form("davis"),
     version: str = Form("baseline"),
 ):
-    model, scaler, tokenizer, device = get_model_bundle(dataset, version)
-
     raw_bytes = await file.read()
     try:
         text = raw_bytes.decode("utf-8")
@@ -219,11 +243,22 @@ async def predict_batch(
     if not reader.fieldnames or "smiles" not in reader.fieldnames or "sequence" not in reader.fieldnames:
         raise HTTPException(status_code=400, detail="CSV must contain 'smiles' and 'sequence' columns.")
 
+    rows = list(reader)
+    if not rows:
+        raise HTTPException(status_code=400, detail="CSV contains no data rows.")
+    if len(rows) > MAX_BATCH_ROWS:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Batch size {len(rows)} exceeds maximum allowed rows ({MAX_BATCH_ROWS}).",
+        )
+
+    model, scaler, tokenizer, device = get_model_bundle(dataset, version)
+
     has_label = "label" in reader.fieldnames
     preds: List[float] = []
     labels: List[float] = []
 
-    for idx, row in enumerate(reader):
+    for idx, row in enumerate(rows):
         try:
             smiles = validate_smiles(row.get("smiles") or "")
             sequence = validate_sequence(row.get("sequence") or "")
