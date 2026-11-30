@@ -1,0 +1,16 @@
+.git/
+.gitignore
+**/venv/
+venv/
+**/__pycache__/
+*.pyc
+*.pt
+*.pth
+model/data/
+model/results/
+model/hf_upload/
+model/test_run/
+model/toy_dataset/
+model/deeppupose/
+backend/.hf_cache/
+.env
