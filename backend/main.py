@@ -1,4 +1,5 @@
 import csv
+import gc
 import io
 import json
 import os
@@ -83,6 +84,9 @@ def resolve_checkpoint_file(dataset: str, version: str) -> str:
 def get_model_bundle(dataset: str, version: str):
     key = (dataset, version)
     if key not in _model_cache:
+        if _model_cache:
+            _model_cache.clear()
+            gc.collect()
         ckpt_path = resolve_checkpoint_file(dataset, version)
         device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
         set_explicit_h(False)
