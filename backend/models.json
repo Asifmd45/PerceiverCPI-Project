@@ -1,7 +1,17 @@
-﻿{
+{
   "davis": {
     "baseline": {
       "filename": "davis/model.pt"
+    }
+  },
+  "kiba": {
+    "baseline": {
+      "filename": "kiba/model.pt"
+    }
+  },
+  "metz": {
+    "baseline": {
+      "filename": "metz/model.pt"
     }
   }
 }
