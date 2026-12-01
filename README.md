@@ -26,7 +26,7 @@ BindScope combines a reproduction of the **Perceiver CPI** model (Nguyen et al.,
 
 ## Live Demo
 
-- **Web App:** `TODO: Vercel URL`
+- **Web App:** <https://perceiver-cpi-project-one.vercel.app>
 - **API Base URL:** <https://perceivercpi-api.onrender.com>
 - **Interactive API Docs:** <https://perceivercpi-api.onrender.com/docs>
 
