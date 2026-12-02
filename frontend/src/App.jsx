@@ -52,6 +52,9 @@ export default function App() {
   const [exampleDataset, setExampleDataset] = useState(null);
   const [measuredLabel, setMeasuredLabel] = useState(null);
   const [editorFlash, setEditorFlash] = useState(false);
+  const [examplesOpen, setExamplesOpen] = useState(() =>
+    typeof window === "undefined" ? true : window.innerWidth >= 768
+  );
 
   const {
     status,
@@ -237,150 +240,171 @@ export default function App() {
             <section className="hero" aria-label="Overview">
               <p className="eyebrow">COMPOUND-PROTEIN AFFINITY</p>
               <h2 className="hero-headline">
-                Predict how tightly a compound <span className="hero-accent">binds</span> a protein
+                Predict how tightly a compound binds a protein
               </h2>
               <p className="hero-subline">
                 Score small-molecule and amino-acid pairs across benchmark kinase affinity scales.
               </p>
               <div className="hero-chips">
-                <span className="hero-chip"><span className="hex-bullet" aria-hidden="true" />Davis · KIBA · Metz</span>
-                <span className="hero-chip"><span className="hex-bullet" aria-hidden="true" />Novel-pair evaluation</span>
-                <span className="hero-chip"><span className="hex-bullet" aria-hidden="true" />Research prototype</span>
+                <span className="hero-chip">Davis · KIBA · Metz</span>
+                <span className="hex-bullet" aria-hidden="true" />
+                <span className="hero-chip">Novel-pair evaluation</span>
+                <span className="hex-bullet" aria-hidden="true" />
+                <span className="hero-chip">Research prototype</span>
               </div>
             </section>
 
-            <div className="predict-grid">
-              <section className="card" aria-labelledby="predict-heading">
-                <p className="card-eyebrow">01 · INPUT</p>
-                <h2 id="predict-heading" className="card-title">
-                  Input Pair
-                </h2>
+            <div className="predict-workspace">
+              <aside className="step-rail" aria-hidden="true">
+                <span className="rail-step is-active">01</span>
+                <span className="rail-line" />
+                <span className={`rail-step${result || loading ? " is-active" : ""}`}>02</span>
+                <span className="rail-line" />
+                <span className={`rail-step${result ? " is-active" : ""}`}>03</span>
+              </aside>
 
-                <form onSubmit={handlePredict} noValidate>
-                  <div className="field">
-                    <div className="field-header">
-                      <span className="mono-label">DATASET</span>
+              <div className="predict-grid">
+                <section className="card card-bordered" aria-labelledby="predict-heading">
+                  <p className="card-eyebrow">01 · INPUT</p>
+                  <div className="input-context-bar">
+                    <div className="input-context-title">
+                      <h2 id="predict-heading" className="card-title">
+                        Input Pair
+                      </h2>
+                      {dsMeta.scaleLabel && (
+                        <span className="dataset-scale-caption">{dsMeta.scaleLabel}</span>
+                      )}
                     </div>
-                    <div
-                      className="segmented"
-                      role="group"
-                      aria-label="Dataset selection"
-                      style={{
-                        "--seg-idx": Math.max(0, datasetKeys.indexOf(dataset)),
-                        "--seg-count": Math.max(1, datasetKeys.length),
-                      }}
-                    >
-                      <span className="seg-indicator" aria-hidden="true" />
-                      {datasetKeys.map((dsKey, idx) => {
-                        const label = DATASETS[dsKey]?.label || dsKey;
-                        return (
-                          <button
-                            key={dsKey}
-                            type="button"
-                            className="seg-btn"
-                            aria-pressed={dataset === dsKey}
-                            onClick={() => handleSelectDataset(dsKey)}
-                            onKeyDown={(e) => {
-                              if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
-                                e.preventDefault();
-                                const nextIdx =
-                                  e.key === "ArrowRight"
-                                    ? (idx + 1) % datasetKeys.length
-                                    : (idx - 1 + datasetKeys.length) % datasetKeys.length;
-                                handleSelectDataset(datasetKeys[nextIdx]);
-                                e.currentTarget.parentElement?.querySelectorAll(".seg-btn")?.[nextIdx]?.focus();
-                              }
-                            }}
+
+                    <div className="input-context-controls">
+                      <div
+                        className="segmented"
+                        role="group"
+                        aria-label="Dataset selection"
+                        style={{
+                          "--seg-idx": Math.max(0, datasetKeys.indexOf(dataset)),
+                          "--seg-count": Math.max(1, datasetKeys.length),
+                        }}
+                      >
+                        <span className="seg-indicator" aria-hidden="true" />
+                        {datasetKeys.map((dsKey, idx) => {
+                          const label = DATASETS[dsKey]?.label || dsKey;
+                          return (
+                            <button
+                              key={dsKey}
+                              type="button"
+                              className="seg-btn"
+                              aria-pressed={dataset === dsKey}
+                              onClick={() => handleSelectDataset(dsKey)}
+                              onKeyDown={(e) => {
+                                if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+                                  e.preventDefault();
+                                  const nextIdx =
+                                    e.key === "ArrowRight"
+                                      ? (idx + 1) % datasetKeys.length
+                                      : (idx - 1 + datasetKeys.length) % datasetKeys.length;
+                                  handleSelectDataset(datasetKeys[nextIdx]);
+                                  e.currentTarget.parentElement?.querySelectorAll(".seg-btn")?.[nextIdx]?.focus();
+                                }
+                              }}
+                            >
+                              {label}
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      {availableVersions.length > 1 && (
+                        <div className="select-wrap">
+                          <label htmlFor="version-select" className="sr-only">
+                            Model version
+                          </label>
+                          <select
+                            id="version-select"
+                            className="select-control"
+                            value={version}
+                            onChange={(e) => setVersion(e.target.value)}
                           >
-                            {label}
-                          </button>
-                        );
-                      })}
+                            {availableVersions.map((v) => (
+                              <option key={v} value={v}>
+                                {v}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                      )}
                     </div>
-                    {dsMeta.scaleLabel && (
-                      <p className="dataset-scale-caption">{dsMeta.scaleLabel}</p>
-                    )}
                   </div>
 
-                  {availableVersions.length > 1 && (
-                    <div className="field">
-                      <div className="field-header">
-                        <label htmlFor="version-select" className="mono-label">
-                          MODEL VERSION
-                        </label>
-                      </div>
-                      <div className="select-wrap">
-                        <select
-                          id="version-select"
-                          className="select-control"
-                          value={version}
-                          onChange={(e) => setVersion(e.target.value)}
-                        >
-                          {availableVersions.map((v) => (
-                            <option key={v} value={v}>
-                              {v}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-                    </div>
-                  )}
+                  <form onSubmit={handlePredict} noValidate>
+                    <SmilesEditor
+                      value={smiles}
+                      onChange={handleSmilesChange}
+                      onClear={() => {
+                        setSmiles("");
+                        setDebouncedSmiles("");
+                        setActiveExampleId(null);
+                        setExampleDataset(null);
+                        setMeasuredLabel(null);
+                      }}
+                      theme={theme}
+                      flash={editorFlash}
+                    />
 
-                  <div className="field">
-                    <div className="field-header">
-                      <span className="mono-label">SPECIMEN EXAMPLES · DAVIS</span>
-                    </div>
-                    <div className="example-grid">
-                      {EXAMPLES.map((ex) => (
-                        <button
-                          key={ex.id}
-                          type="button"
-                          className={`example-card${activeExampleId === ex.id ? " active" : ""}`}
-                          onClick={() => handleExampleClick(ex)}
-                        >
-                          <span className="ex-protein-row">
-                            {activeExampleId === ex.id && (
-                              <span className="hex-bullet" aria-hidden="true" />
-                            )}
-                            <span className="ex-protein">{ex.protein_name}</span>
-                          </span>
-                          <span className="ex-meta-row">
-                            <span>{ex.label_tag.replace(/\s*\([^)]*\)/, "")}</span>
-                            <span className="ex-measured">{ex.measured.toFixed(2)}</span>
-                          </span>
-                        </button>
-                      ))}
-                    </div>
-                    {showSwitchedExampleNote && (
-                      <p className="example-note">Example measured on Davis</p>
-                    )}
-                  </div>
+                    <SequenceEditor
+                      value={sequence}
+                      onChange={handleSequenceChange}
+                      onClear={() => {
+                        setSequence("");
+                        setActiveExampleId(null);
+                        setExampleDataset(null);
+                        setMeasuredLabel(null);
+                      }}
+                      flash={editorFlash}
+                    />
 
-                  <SmilesEditor
-                    value={smiles}
-                    onChange={handleSmilesChange}
-                    onClear={() => {
-                      setSmiles("");
-                      setDebouncedSmiles("");
-                      setActiveExampleId(null);
-                      setExampleDataset(null);
-                      setMeasuredLabel(null);
-                    }}
-                    theme={theme}
-                    flash={editorFlash}
-                  />
+                    <div className="examples-disclosure">
+                      <button
+                        type="button"
+                        className="examples-toggle"
+                        aria-expanded={examplesOpen}
+                        onClick={() => setExamplesOpen((prev) => !prev)}
+                      >
+                        <span>Try an example (Davis)</span>
+                        <span className="examples-toggle-state">
+                          {examplesOpen ? "Hide" : "Show"}
+                        </span>
+                      </button>
 
-                  <SequenceEditor
-                    value={sequence}
-                    onChange={handleSequenceChange}
-                    onClear={() => {
-                      setSequence("");
-                      setActiveExampleId(null);
-                      setExampleDataset(null);
-                      setMeasuredLabel(null);
-                    }}
-                    flash={editorFlash}
-                  />
+                      {examplesOpen && (
+                        <div className="examples-drawer">
+                          <div className="example-grid">
+                            {EXAMPLES.map((ex) => (
+                              <button
+                                key={ex.id}
+                                type="button"
+                                className={`example-card${activeExampleId === ex.id ? " active" : ""}`}
+                                onClick={() => handleExampleClick(ex)}
+                              >
+                                <span className="ex-protein-row">
+                                  {activeExampleId === ex.id && (
+                                    <span className="hex-bullet" aria-hidden="true" />
+                                  )}
+                                  <span className="ex-protein">{ex.protein_name}</span>
+                                </span>
+                                <span className="ex-meta-row">
+                                  <span>{ex.label_tag.replace(/\s*\([^)]*\)/, "")}</span>
+                                  <span className="ex-measured">{ex.measured.toFixed(2)}</span>
+                                </span>
+                              </button>
+                            ))}
+                          </div>
+                          {showSwitchedExampleNote && (
+                            <p className="example-note">Example measured on Davis</p>
+                          )}
+                        </div>
+                      )}
+                    </div>
 
                   <div className="actions-row">
                     <button
@@ -440,18 +464,25 @@ export default function App() {
                 theme={theme}
                 serverReady={serverReady}
               />
+              </div>
             </div>
           </div>
         )}
 
         {activeTab === "results" && (
-          <section className="card tab-panel" aria-labelledby="results-heading">
-            <h2 id="results-heading" className="card-title">
-              Benchmark Results (Novel Pair, Fold 0)
-            </h2>
-            <p className="section-lead">
-              Comparison of our reproduced single-fold checkpoints against the original paper&apos;s reported metrics (lower MSE is better; higher CI is better).
-            </p>
+          <div className="tab-panel">
+            <header className="page-header">
+              <p className="eyebrow">EVALUATION</p>
+              <h2 id="results-heading" className="page-title">
+                Benchmark Results (Novel Pair, Fold 0)
+              </h2>
+              <p className="section-lead">
+                Comparison of our reproduced single-fold checkpoints against the original paper&apos;s reported metrics (lower MSE is better; higher CI is better).
+              </p>
+            </header>
+
+            <section className="card card-bordered" aria-labelledby="results-heading">
+              <p className="card-eyebrow">01 · METRICS</p>
 
             <div className="charts-grid">
               {BENCHMARK_ROWS.map((row) => (
@@ -502,16 +533,25 @@ export default function App() {
                 The KIBA baseline MSE (0.887) is worse than always predicting the training mean.
               </li>
             </ul>
-          </section>
+            </section>
+          </div>
         )}
 
         {activeTab === "about" && (
           <section className="tab-panel" aria-labelledby="about-heading">
+            <header className="page-header">
+              <p className="eyebrow">DOCUMENTATION</p>
+              <h2 id="about-heading" className="page-title">
+                About {APP_NAME}
+              </h2>
+              <p className="section-lead">
+                Model architecture, benchmark attribution, and planned encoder extensions.
+              </p>
+            </header>
+
             <div className="about-grid">
               <article className="about-card">
-                <h2 id="about-heading" className="card-title">
-                  About {APP_NAME}
-                </h2>
+                <h3>Overview</h3>
                 <p>
                   {APP_NAME} takes a compound SMILES string and a protein amino-acid sequence and predicts their binding affinity. It supports the Davis, KIBA, and Metz kinase benchmarks, returning predictions on each dataset&apos;s native affinity scale.
                 </p>
