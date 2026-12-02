@@ -1,5 +1,10 @@
-import { useEffect, useRef, useState } from "react";
-import SmilesDrawer from "smiles-drawer";
+import { useEffect, useState } from "react";
+import { ArchitectureDiagram } from "./components/ArchitectureDiagram";
+import { DatasetChartCard } from "./components/DatasetChartCard";
+import { Header } from "./components/Header";
+import { ResultPanel } from "./components/ResultPanel";
+import { SequenceEditor } from "./components/SequenceEditor";
+import { SmilesEditor } from "./components/SmilesEditor";
 import {
   API_URL,
   APP_NAME,
@@ -9,425 +14,16 @@ import {
 } from "./config";
 import DATASETS from "./datasets.json";
 import EXAMPLES from "./examples.json";
-
-const BENCHMARK_ROWS = [
-  {
-    dataset: "Davis",
-    oursMse: 0.437,
-    oursCi: 0.612,
-    paperMse: 0.463,
-    paperCi: 0.638,
-  },
-  {
-    dataset: "KIBA",
-    oursMse: 0.887,
-    oursCi: 0.625,
-    paperMse: 0.522,
-    paperCi: 0.638,
-  },
-  {
-    dataset: "Metz",
-    oursMse: 0.788,
-    oursCi: 0.668,
-    paperMse: 0.658,
-    paperCi: 0.675,
-  },
-  {
-    dataset: "Davis -> PDBbind (cross-domain)",
-    oursMse: 4.623,
-    oursCi: 0.477,
-    paperMse: 4.612,
-    paperCi: 0.532,
-  },
-];
-
-const NOISE_THRESHOLD = 0.06;
-
-function DatasetChartCard({ row }) {
-  const mseDelta = row.oursMse - row.paperMse;
-  const ciDelta = row.oursCi - row.paperCi;
-  const mseWithinNoise = Math.abs(mseDelta) < NOISE_THRESHOLD;
-  const mseMax = Math.max(row.oursMse, row.paperMse, 0.001);
-  const ciMax = Math.max(row.oursCi, row.paperCi, 1);
-  const ciBelowRandom = row.oursCi < 0.5;
-
-  function formatDelta(d) {
-    return `${d >= 0 ? "+" : ""}${d.toFixed(3)} vs paper`;
-  }
-
-  return (
-    <article className="chart-card">
-      <div className="chart-header">
-        <h3 className="chart-title">{row.dataset}</h3>
-        {ciBelowRandom && (
-          <span className="flag-pill">CI below 0.5 (random ranking)</span>
-        )}
-      </div>
-
-      <div className="metric-block">
-        <div className="metric-head">
-          <span className="metric-name">MSE (lower is better)</span>
-          <span className="delta-row">
-            <span className="delta-chip">{formatDelta(mseDelta)}</span>
-            {mseWithinNoise && (
-              <span className="noise-note">within run-to-run noise</span>
-            )}
-          </span>
-        </div>
-        <div className="bar-row">
-          <span className="bar-label">Ours</span>
-          <div className="bar-track" aria-hidden="true">
-            <div
-              className="bar-fill bar-ours"
-              style={{ width: `${(row.oursMse / mseMax) * 100}%` }}
-            />
-          </div>
-          <span className="bar-val">{row.oursMse.toFixed(3)}</span>
-        </div>
-        <div className="bar-row">
-          <span className="bar-label">Paper</span>
-          <div className="bar-track" aria-hidden="true">
-            <div
-              className="bar-fill bar-paper"
-              style={{ width: `${(row.paperMse / mseMax) * 100}%` }}
-            />
-          </div>
-          <span className="bar-val">{row.paperMse.toFixed(3)}</span>
-        </div>
-      </div>
-
-      <div className="metric-block">
-        <div className="metric-head">
-          <span className="metric-name">CI (higher is better)</span>
-          <span className="delta-chip">{formatDelta(ciDelta)}</span>
-        </div>
-        <div className="bar-row">
-          <span className="bar-label">Ours</span>
-          <div className="bar-track" aria-hidden="true">
-            <div
-              className="bar-fill bar-ours"
-              style={{ width: `${(row.oursCi / ciMax) * 100}%` }}
-            />
-          </div>
-          <span className="bar-val">{row.oursCi.toFixed(3)}</span>
-        </div>
-        <div className="bar-row">
-          <span className="bar-label">Paper</span>
-          <div className="bar-track" aria-hidden="true">
-            <div
-              className="bar-fill bar-paper"
-              style={{ width: `${(row.paperCi / ciMax) * 100}%` }}
-            />
-          </div>
-          <span className="bar-val">{row.paperCi.toFixed(3)}</span>
-        </div>
-      </div>
-    </article>
-  );
-}
-
-function ArchitectureDiagram() {
-  return (
-    <div className="arch-wrap">
-      <svg
-        viewBox="0 0 640 190"
-        className="arch-svg"
-        role="img"
-        aria-label="Model architecture: compound feeds into ECFP and D-MPNN, protein feeds into 1D-CNN, both feed into nested cross-attention to produce predicted affinity"
-      >
-        <defs>
-          <marker id="archArrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
-            <polygon points="0 0, 7 3.5, 0 7" fill="var(--muted)" />
-          </marker>
-        </defs>
-
-        {/* Compound input */}
-        <rect x="12" y="24" width="110" height="44" rx="10" fill="var(--tint)" stroke="var(--primary)" strokeWidth="1.5" />
-        <text x="67" y="44" textAnchor="middle" fontSize="12" fontWeight="700" fill="var(--text)">Compound</text>
-        <text x="67" y="58" textAnchor="middle" fontSize="10" fill="var(--muted)">SMILES graph</text>
-
-        <line x1="122" y1="46" x2="162" y2="46" stroke="var(--muted)" strokeWidth="1.5" markerEnd="url(#archArrow)" />
-
-        {/* ECFP + D-MPNN */}
-        <rect x="166" y="18" width="132" height="56" rx="10" fill="var(--surface-2)" stroke="var(--border)" strokeWidth="1.5" />
-        <text x="232" y="42" textAnchor="middle" fontSize="12" fontWeight="700" fill="var(--text)">ECFP + D-MPNN</text>
-        <text x="232" y="58" textAnchor="middle" fontSize="10" fill="var(--muted)">Fingerprint &amp; graph</text>
-
-        {/* Protein input */}
-        <rect x="12" y="118" width="110" height="44" rx="10" fill="var(--tint)" stroke="var(--primary)" strokeWidth="1.5" />
-        <text x="67" y="138" textAnchor="middle" fontSize="12" fontWeight="700" fill="var(--text)">Protein</text>
-        <text x="67" y="152" textAnchor="middle" fontSize="10" fill="var(--muted)">Amino-acid seq</text>
-
-        <line x1="122" y1="140" x2="162" y2="140" stroke="var(--muted)" strokeWidth="1.5" markerEnd="url(#archArrow)" />
-
-        {/* 1D-CNN */}
-        <rect x="166" y="112" width="132" height="56" rx="10" fill="var(--surface-2)" stroke="var(--border)" strokeWidth="1.5" />
-        <text x="232" y="136" textAnchor="middle" fontSize="12" fontWeight="700" fill="var(--text)">1D-CNN</text>
-        <text x="232" y="152" textAnchor="middle" fontSize="10" fill="var(--muted)">Sequence features</text>
-
-        {/* Arrows to Nested Cross-Attention */}
-        <line x1="298" y1="46" x2="342" y2="82" stroke="var(--muted)" strokeWidth="1.5" markerEnd="url(#archArrow)" />
-        <line x1="298" y1="140" x2="342" y2="104" stroke="var(--muted)" strokeWidth="1.5" markerEnd="url(#archArrow)" />
-
-        {/* Nested Cross-Attention */}
-        <rect x="346" y="64" width="136" height="58" rx="12" fill="var(--primary)" />
-        <text x="414" y="89" textAnchor="middle" fontSize="12" fontWeight="700" fill="var(--on-primary)">Nested</text>
-        <text x="414" y="105" textAnchor="middle" fontSize="12" fontWeight="700" fill="var(--on-primary)">Cross-Attention</text>
-
-        <line x1="482" y1="93" x2="516" y2="93" stroke="var(--muted)" strokeWidth="1.5" markerEnd="url(#archArrow)" />
-
-        {/* Predicted Affinity */}
-        <rect x="520" y="66" width="108" height="54" rx="12" fill="var(--accent)" />
-        <text x="574" y="89" textAnchor="middle" fontSize="12" fontWeight="700" fill="#FFFFFF">Predicted</text>
-        <text x="574" y="105" textAnchor="middle" fontSize="12" fontWeight="700" fill="#FFFFFF">Affinity</text>
-      </svg>
-    </div>
-  );
-}
-
-const VALID_AA_RE = /^[ACDEFGHIKLMNPQRSTVWYX]+$/;
-const FETCH_TIMEOUT_MS = 90_000;
-
-function cleanSequenceInput(raw) {
-  const lines = raw.trim().split(/\r?\n/);
-  const body =
-    lines.length > 0 && lines[0].trim().startsWith(">")
-      ? lines.slice(1).join("")
-      : lines.join("");
-  return body.replace(/\s+/g, "").toUpperCase();
-}
-
-async function fetchWithTimeout(url, options = {}, timeoutMs = FETCH_TIMEOUT_MS) {
-  const controller = new AbortController();
-  const id = setTimeout(() => controller.abort(), timeoutMs);
-  try {
-    return await fetch(url, { ...options, signal: controller.signal });
-  } finally {
-    clearTimeout(id);
-  }
-}
-
-function getStoredTheme() {
-  try {
-    return localStorage.getItem("bindscope-theme") || "system";
-  } catch {
-    return "system";
-  }
-}
-
-function saveTheme(theme) {
-  try {
-    localStorage.setItem("bindscope-theme", theme);
-  } catch {
-    // Ignore storage failures
-  }
-}
-
-function applyTheme(theme) {
-  const root = document.documentElement;
-  if (theme === "system") {
-    root.removeAttribute("data-theme");
-  } else {
-    root.setAttribute("data-theme", theme);
-  }
-}
-
-function useCountUp(target, duration = 600) {
-  const [display, setDisplay] = useState(target);
-  const rafRef = useRef(null);
-
-  useEffect(() => {
-    if (target === null || target === undefined) {
-      setDisplay(null);
-      return;
-    }
-    const reduced =
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) {
-      setDisplay(target);
-      return;
-    }
-    const start = performance.now();
-    function tick(now) {
-      const p = Math.min((now - start) / duration, 1);
-      const eased = 1 - Math.pow(1 - p, 3);
-      setDisplay(target * eased);
-      if (p < 1) {
-        rafRef.current = requestAnimationFrame(tick);
-      }
-    }
-    rafRef.current = requestAnimationFrame(tick);
-    return () => {
-      if (rafRef.current) cancelAnimationFrame(rafRef.current);
-    };
-  }, [target, duration]);
-
-  return display;
-}
-
-function getRelativeLabel(value, min, max) {
-  if (max <= min) return "Moderate";
-  const pct = (value - min) / (max - min);
-  if (pct < 1 / 3) return "Lower";
-  if (pct < 2 / 3) return "Moderate";
-  return "Higher";
-}
-
-function RadialGauge({ value, min, max, measuredValue }) {
-  const cx = 110;
-  const cy = 100;
-  const r = 78;
-  const startDeg = -175;
-  const endDeg = -5;
-  const span = endDeg - startDeg;
-
-  function polar(deg, radius) {
-    const rad = (deg * Math.PI) / 180;
-    return { x: cx + radius * Math.cos(rad), y: cy + radius * Math.sin(rad) };
-  }
-
-  function arcPath(a0, a1) {
-    const p0 = polar(a0, r);
-    const p1 = polar(a1, r);
-    const large = a1 - a0 > 180 ? 1 : 0;
-    return `M ${p0.x} ${p0.y} A ${r} ${r} 0 ${large} 1 ${p1.x} ${p1.y}`;
-  }
-
-  function valToDeg(v) {
-    const clamped = Math.max(0, Math.min(1, (v - min) / (max - min)));
-    return startDeg + clamped * span;
-  }
-
-  const predDeg = valToDeg(value);
-  const predPt = polar(predDeg, r);
-  const measPt = measuredValue !== null ? polar(valToDeg(measuredValue), r) : null;
-
-  return (
-    <svg viewBox="0 0 220 118" className="gauge-svg" aria-hidden="true">
-      <defs>
-        <linearGradient id="bsGaugeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-          <stop offset="0%" stopColor="var(--primary)" />
-          <stop offset="100%" stopColor="var(--accent)" />
-        </linearGradient>
-      </defs>
-      <path
-        d={arcPath(startDeg, endDeg)}
-        fill="none"
-        stroke="var(--surface-2)"
-        strokeWidth="12"
-        strokeLinecap="round"
-      />
-      <path
-        d={arcPath(startDeg, predDeg)}
-        fill="none"
-        stroke="url(#bsGaugeGrad)"
-        strokeWidth="12"
-        strokeLinecap="round"
-      />
-      <text x={polar(startDeg, r + 16).x} y={polar(startDeg, r + 16).y} fontSize="10" fill="var(--muted)" textAnchor="middle">
-        {min.toFixed(1)}
-      </text>
-      <text x={polar(endDeg, r + 16).x} y={polar(endDeg, r + 16).y} fontSize="10" fill="var(--muted)" textAnchor="middle">
-        {max.toFixed(1)}
-      </text>
-      {measPt && (
-        <circle cx={measPt.x} cy={measPt.y} r="5" fill="var(--accent)" stroke="var(--surface)" strokeWidth="2" />
-      )}
-      <circle cx={predPt.x} cy={predPt.y} r="7" fill="var(--primary)" stroke="var(--surface)" strokeWidth="2.5" />
-    </svg>
-  );
-}
-
-function CompoundPreview({ smiles, theme }) {
-  const canvasRef = useRef(null);
-  const [drawError, setDrawError] = useState(false);
-
-  useEffect(() => {
-    const clean = smiles.trim();
-    if (!clean || !canvasRef.current) return;
-    setDrawError(false);
-
-    const canvas = canvasRef.current;
-    const ctx = canvas.getContext("2d");
-    if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-    const isDark =
-      theme === "dark" ||
-      (theme === "system" &&
-        typeof window !== "undefined" &&
-        window.matchMedia("(prefers-color-scheme: dark)").matches);
-
-    try {
-      const drawer = new SmilesDrawer.Drawer({
-        width: canvas.width,
-        height: canvas.height,
-        themes: {
-          custom: isDark
-            ? {
-              C: "#E6F2F0",
-              N: "#60A5FA",
-              O: "#F87171",
-              S: "#FBBF24",
-              P: "#A78BFA",
-              F: "#6EE7B7",
-              CL: "#6EE7B7",
-              BR: "#FB923C",
-              I: "#C4B5FD",
-              H: "#8FA9A7",
-              BACKGROUND: "#172928",
-            }
-            : {
-              C: "#0E2A2B",
-              N: "#2563EB",
-              O: "#DC2626",
-              S: "#D97706",
-              P: "#7C3AED",
-              F: "#059669",
-              CL: "#059669",
-              BR: "#EA580C",
-              I: "#7C3AED",
-              H: "#5B7475",
-              BACKGROUND: "#EEF5F4",
-            },
-        },
-      });
-      SmilesDrawer.parse(
-        clean,
-        (tree) => {
-          drawer.draw(tree, canvas, "custom", false);
-        },
-        () => {
-          setDrawError(true);
-        }
-      );
-    } catch {
-      setDrawError(true);
-    }
-  }, [smiles, theme]);
-
-  if (!smiles.trim()) {
-    return (
-      <div className="preview-box">
-        <span className="preview-placeholder">2D compound structure preview appears here</span>
-      </div>
-    );
-  }
-
-  if (drawError) {
-    return (
-      <div className="preview-box">
-        <span className="preview-placeholder">Can&apos;t draw this SMILES</span>
-      </div>
-    );
-  }
-
-  return (
-    <div className="preview-box">
-      <canvas ref={canvasRef} width={280} height={168} aria-label="2D chemical structure preview" />
-    </div>
-  );
-}
+import { useCountUp } from "./hooks/useCountUp";
+import { PIPELINE_STAGES, usePredictionRun } from "./hooks/usePredictionRun";
+import { fetchWithTimeout } from "./lib/api";
+import {
+  BENCHMARK_ROWS,
+  cleanSequenceInput,
+  getRelativeLabel,
+  VALID_AA_RE,
+} from "./lib/constants";
+import { applyTheme, getStoredTheme, saveTheme } from "./lib/theme";
 
 export default function App() {
   const [activeTab, setActiveTab] = useState("predict");
@@ -455,11 +51,22 @@ export default function App() {
   const [activeExampleId, setActiveExampleId] = useState(null);
   const [exampleDataset, setExampleDataset] = useState(null);
   const [measuredLabel, setMeasuredLabel] = useState(null);
+  const [editorFlash, setEditorFlash] = useState(false);
 
-  // Request state
-  const [loading, setLoading] = useState(false);
-  const [errorMsg, setErrorMsg] = useState("");
-  const [result, setResult] = useState(null);
+  const {
+    status,
+    loading,
+    activeStage,
+    failedStage,
+    elapsedMs,
+    errorMsg,
+    setErrorMsg,
+    result,
+    runMeta,
+    runPrediction,
+    cancelRun,
+    clearRun,
+  } = usePredictionRun();
 
   const animatedPrediction = useCountUp(result ? result.prediction : null, 600);
 
@@ -522,8 +129,7 @@ export default function App() {
     setDataset(dsKey);
     const vers = modelsMap[dsKey] || ["baseline"];
     setVersion(vers[0] || "baseline");
-    setErrorMsg("");
-    setResult(null);
+    clearRun();
   }
 
   function handleExampleClick(ex) {
@@ -535,9 +141,15 @@ export default function App() {
     setActiveExampleId(ex.id);
     setExampleDataset("davis");
     setMeasuredLabel(ex.measured);
-    setErrorMsg("");
-    setResult(null);
+    setEditorFlash(true);
+    clearRun();
   }
+
+  useEffect(() => {
+    if (!editorFlash) return undefined;
+    const id = setTimeout(() => setEditorFlash(false), 650);
+    return () => clearTimeout(id);
+  }, [editorFlash]);
 
   function handleSmilesChange(e) {
     setSmiles(e.target.value);
@@ -560,8 +172,7 @@ export default function App() {
     setActiveExampleId(null);
     setExampleDataset(null);
     setMeasuredLabel(null);
-    setErrorMsg("");
-    setResult(null);
+    clearRun();
   }
 
   async function handlePredict(e) {
@@ -588,40 +199,14 @@ export default function App() {
       return;
     }
 
-    setLoading(true);
-    try {
-      const res = await fetchWithTimeout(
-        `${API_URL}/predict`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            dataset,
-            version,
-            smiles: cleanSmiles,
-            sequence: cleanSeq,
-          }),
-        },
-        FETCH_TIMEOUT_MS
-      );
-
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        setErrorMsg(data.detail || `Prediction request failed (HTTP ${res.status}).`);
-        return;
-      }
-
-      setServerReady(true);
-      setResult(data);
-    } catch (err) {
-      if (err?.name === "AbortError") {
-        setErrorMsg("Request timed out after 90 seconds. Please try again.");
-      } else {
-        setErrorMsg("Could not reach the prediction server. Please try again in a moment.");
-      }
-    } finally {
-      setLoading(false);
-    }
+    await runPrediction({
+      dataset,
+      version,
+      cleanSmiles,
+      cleanSeq,
+      serverReady,
+      onServerReady: () => setServerReady(true),
+    });
   }
 
   const dsMeta = DATASETS[dataset] || {
@@ -638,97 +223,35 @@ export default function App() {
 
   return (
     <div className="app-shell">
-      <header className="site-header">
-        <div className="container header-inner">
-          <div className="brand">
-            <svg
-              className="brand-mark"
-              viewBox="0 0 32 32"
-              fill="none"
-              aria-hidden="true"
-            >
-              <polygon
-                points="16,3 27,9.5 27,22.5 16,29 5,22.5 5,9.5"
-                stroke="currentColor"
-                strokeWidth="2.5"
-                strokeLinejoin="round"
-              />
-              <circle cx="16" cy="16" r="4.5" fill="currentColor" />
-              <line x1="16" y1="3" x2="16" y2="11.5" stroke="currentColor" strokeWidth="2" />
-            </svg>
-            <div>
-              <h1 className="brand-name">{APP_NAME}</h1>
-              <p className="brand-tagline">{TAGLINE}</p>
-            </div>
-          </div>
-
-          <div className="header-controls">
-            {!serverReady && (
-              <div className="wake-pill" role="status" aria-live="polite">
-                <span className="wake-dot" aria-hidden="true" />
-                <span>Starting server (up to 1 min)</span>
-              </div>
-            )}
-
-            <div className="theme-toggle" role="group" aria-label="Color theme">
-              {[
-                { id: "light", label: "Light" },
-                { id: "system", label: "System" },
-                { id: "dark", label: "Dark" },
-              ].map((opt) => (
-                <button
-                  key={opt.id}
-                  type="button"
-                  className={`theme-btn${theme === opt.id ? " active" : ""}`}
-                  aria-pressed={theme === opt.id}
-                  onClick={() => setTheme(opt.id)}
-                >
-                  {opt.label}
-                </button>
-              ))}
-            </div>
-
-            <nav className="tab-nav" role="tablist" aria-label="Main navigation">
-              {[
-                { id: "predict", label: "Predict" },
-                { id: "results", label: "Results" },
-                { id: "about", label: "About" },
-              ].map((tab) => (
-                <button
-                  key={tab.id}
-                  type="button"
-                  role="tab"
-                  className="tab-btn"
-                  aria-selected={activeTab === tab.id}
-                  onClick={() => setActiveTab(tab.id)}
-                >
-                  {tab.label}
-                </button>
-              ))}
-            </nav>
-          </div>
-        </div>
-      </header>
+      <Header
+        serverReady={serverReady}
+        theme={theme}
+        onChangeTheme={setTheme}
+        activeTab={activeTab}
+        onChangeTab={setActiveTab}
+      />
 
       <main className="container main-content">
         {activeTab === "predict" && (
           <div className="tab-panel">
             <section className="hero" aria-label="Overview">
+              <p className="eyebrow">COMPOUND-PROTEIN AFFINITY</p>
               <h2 className="hero-headline">
-                Predict how tightly a compound binds a protein
+                Predict how tightly a compound <span className="hero-accent">binds</span> a protein
               </h2>
               <p className="hero-subline">
                 Score small-molecule and amino-acid pairs across benchmark kinase affinity scales.
               </p>
               <div className="hero-chips">
-                <span className="hero-chip">Davis · KIBA · Metz</span>
-                <span className="hero-chip">Novel-pair evaluation</span>
-                <span className="hero-chip">Research prototype</span>
+                <span className="hero-chip"><span className="hex-bullet" aria-hidden="true" />Davis · KIBA · Metz</span>
+                <span className="hero-chip"><span className="hex-bullet" aria-hidden="true" />Novel-pair evaluation</span>
+                <span className="hero-chip"><span className="hex-bullet" aria-hidden="true" />Research prototype</span>
               </div>
             </section>
 
             <div className="predict-grid">
               <section className="card" aria-labelledby="predict-heading">
+                <p className="card-eyebrow">01 · INPUT</p>
                 <h2 id="predict-heading" className="card-title">
                   Input Pair
                 </h2>
@@ -736,10 +259,19 @@ export default function App() {
                 <form onSubmit={handlePredict} noValidate>
                   <div className="field">
                     <div className="field-header">
-                      <span className="field-label">Dataset</span>
+                      <span className="mono-label">DATASET</span>
                     </div>
-                    <div className="segmented" role="group" aria-label="Dataset selection">
-                      {datasetKeys.map((dsKey) => {
+                    <div
+                      className="segmented"
+                      role="group"
+                      aria-label="Dataset selection"
+                      style={{
+                        "--seg-idx": Math.max(0, datasetKeys.indexOf(dataset)),
+                        "--seg-count": Math.max(1, datasetKeys.length),
+                      }}
+                    >
+                      <span className="seg-indicator" aria-hidden="true" />
+                      {datasetKeys.map((dsKey, idx) => {
                         const label = DATASETS[dsKey]?.label || dsKey;
                         return (
                           <button
@@ -748,39 +280,55 @@ export default function App() {
                             className="seg-btn"
                             aria-pressed={dataset === dsKey}
                             onClick={() => handleSelectDataset(dsKey)}
+                            onKeyDown={(e) => {
+                              if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+                                e.preventDefault();
+                                const nextIdx =
+                                  e.key === "ArrowRight"
+                                    ? (idx + 1) % datasetKeys.length
+                                    : (idx - 1 + datasetKeys.length) % datasetKeys.length;
+                                handleSelectDataset(datasetKeys[nextIdx]);
+                                e.currentTarget.parentElement?.querySelectorAll(".seg-btn")?.[nextIdx]?.focus();
+                              }
+                            }}
                           >
                             {label}
                           </button>
                         );
                       })}
                     </div>
+                    {dsMeta.scaleLabel && (
+                      <p className="dataset-scale-caption">{dsMeta.scaleLabel}</p>
+                    )}
                   </div>
 
                   {availableVersions.length > 1 && (
                     <div className="field">
                       <div className="field-header">
-                        <label htmlFor="version-select" className="field-label">
-                          Model version
+                        <label htmlFor="version-select" className="mono-label">
+                          MODEL VERSION
                         </label>
                       </div>
-                      <select
-                        id="version-select"
-                        className="select-control"
-                        value={version}
-                        onChange={(e) => setVersion(e.target.value)}
-                      >
-                        {availableVersions.map((v) => (
-                          <option key={v} value={v}>
-                            {v}
-                          </option>
-                        ))}
-                      </select>
+                      <div className="select-wrap">
+                        <select
+                          id="version-select"
+                          className="select-control"
+                          value={version}
+                          onChange={(e) => setVersion(e.target.value)}
+                        >
+                          {availableVersions.map((v) => (
+                            <option key={v} value={v}>
+                              {v}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
                     </div>
                   )}
 
                   <div className="field">
                     <div className="field-header">
-                      <span className="field-label">Try an example (Davis)</span>
+                      <span className="mono-label">SPECIMEN EXAMPLES · DAVIS</span>
                     </div>
                     <div className="example-grid">
                       {EXAMPLES.map((ex) => (
@@ -790,7 +338,12 @@ export default function App() {
                           className={`example-card${activeExampleId === ex.id ? " active" : ""}`}
                           onClick={() => handleExampleClick(ex)}
                         >
-                          <span className="ex-protein">{ex.protein_name}</span>
+                          <span className="ex-protein-row">
+                            {activeExampleId === ex.id && (
+                              <span className="hex-bullet" aria-hidden="true" />
+                            )}
+                            <span className="ex-protein">{ex.protein_name}</span>
+                          </span>
                           <span className="ex-meta-row">
                             <span>{ex.label_tag.replace(/\s*\([^)]*\)/, "")}</span>
                             <span className="ex-measured">{ex.measured.toFixed(2)}</span>
@@ -803,41 +356,31 @@ export default function App() {
                     )}
                   </div>
 
-                  <div className="field">
-                    <div className="field-header">
-                      <label htmlFor="smiles-input" className="field-label">
-                        Compound SMILES
-                      </label>
-                      <span className="char-count">{smiles.trim().length} chars</span>
-                    </div>
-                    <textarea
-                      id="smiles-input"
-                      className="input-control"
-                      rows={2}
-                      placeholder="e.g. CC1=CC2=C(C=C1)N=C(N2)NC(=O)C3=CC=C(C=C3)CN4CCN(CC4)C"
-                      value={smiles}
-                      onChange={handleSmilesChange}
-                    />
-                  </div>
+                  <SmilesEditor
+                    value={smiles}
+                    onChange={handleSmilesChange}
+                    onClear={() => {
+                      setSmiles("");
+                      setDebouncedSmiles("");
+                      setActiveExampleId(null);
+                      setExampleDataset(null);
+                      setMeasuredLabel(null);
+                    }}
+                    theme={theme}
+                    flash={editorFlash}
+                  />
 
-                  <div className="field">
-                    <div className="field-header">
-                      <label htmlFor="sequence-input" className="field-label">
-                        Protein Sequence (FASTA or raw amino acids)
-                      </label>
-                      <span className="char-count">
-                        {cleanSequenceInput(sequence).length} aa
-                      </span>
-                    </div>
-                    <textarea
-                      id="sequence-input"
-                      className="input-control"
-                      rows={5}
-                      placeholder="Paste raw amino-acid sequence or FASTA (>header optional)"
-                      value={sequence}
-                      onChange={handleSequenceChange}
-                    />
-                  </div>
+                  <SequenceEditor
+                    value={sequence}
+                    onChange={handleSequenceChange}
+                    onClear={() => {
+                      setSequence("");
+                      setActiveExampleId(null);
+                      setExampleDataset(null);
+                      setMeasuredLabel(null);
+                    }}
+                    flash={editorFlash}
+                  />
 
                   <div className="actions-row">
                     <button
@@ -847,13 +390,13 @@ export default function App() {
                     >
                       {loading && <span className="spinner" aria-hidden="true" />}
                       {loading
-                        ? "Predicting..."
+                        ? PIPELINE_STAGES[Math.max(0, activeStage)]?.buttonLabel || "Predicting..."
                         : !serverReady
                           ? "Server is starting"
                           : "Predict affinity"}
                     </button>
 
-                    {(smiles || sequence || result) && (
+                    {(smiles || sequence || result || status === "error") && (
                       <button
                         type="button"
                         className="btn-secondary"
@@ -879,88 +422,24 @@ export default function App() {
                 </form>
               </section>
 
-              <section
-                className="card result-sticky"
-                aria-labelledby="result-heading"
-                aria-live="polite"
-              >
-                <h2 id="result-heading" className="card-title">
-                  Prediction
-                </h2>
-
-                {loading ? (
-                  <div>
-                    <div className="skeleton skeleton-lg" />
-                    <div className="skeleton skeleton-sm" />
-                    <div className="skeleton skeleton-sm" />
-                  </div>
-                ) : result ? (
-                  <div>
-                    <div className="gauge-wrap">
-                      <RadialGauge
-                        value={result.prediction}
-                        min={dsMeta.min}
-                        max={dsMeta.max}
-                        measuredValue={showMeasured ? measuredLabel : null}
-                      />
-                    </div>
-
-                    <div className="result-value-row">
-                      <span className="result-number">
-                        {(animatedPrediction ?? result.prediction).toFixed(2)}
-                      </span>
-                      <span className="result-meta">
-                        {DATASETS[result.dataset]?.label || result.dataset} · {result.version}
-                      </span>
-                    </div>
-
-                    {showMeasured && (
-                      <span className="measured-pill">
-                        Measured value: {measuredLabel.toFixed(2)}
-                      </span>
-                    )}
-
-                    <div className="relative-box">
-                      <span className="relative-pill">{relativeLabel}</span>
-                      <p className="relative-caption">
-                        relative to this dataset&apos;s test range, not a clinical threshold
-                      </p>
-                    </div>
-
-                    <div className="scale-section">
-                      <div className="scale-labels">
-                        <span>{dsMeta.min.toFixed(1)}</span>
-                        <span>{dsMeta.scaleLabel}</span>
-                        <span>{dsMeta.max.toFixed(1)}</span>
-                      </div>
-                      <p className="scale-desc">{dsMeta.description}</p>
-                      <p className="scale-disclaimer">
-                        Values are on each dataset&apos;s own scale and are not comparable across datasets.
-                      </p>
-                    </div>
-                  </div>
-                ) : (
-                  <div>
-                    <CompoundPreview smiles={debouncedSmiles} theme={theme} />
-                    <ol className="steps-hint">
-                      <li className="step-item">
-                        <span className="step-badge">1</span>
-                        <span>Choose Davis, KIBA, or Metz (or pick an example pair).</span>
-                      </li>
-                      <li className="step-item">
-                        <span className="step-badge">2</span>
-                        <span>Enter a compound SMILES string and protein sequence.</span>
-                      </li>
-                      <li className="step-item">
-                        <span className="step-badge">3</span>
-                        <span>
-                          Click <strong>{!serverReady ? "Server is starting" : "Predict affinity"}</strong> to score the pair.
-                        </span>
-                      </li>
-                    </ol>
-                  </div>
-                )}
-              </section>
+              <ResultPanel
+                loading={loading}
+                status={status}
+                activeStage={activeStage}
+                failedStage={failedStage}
+                elapsedMs={elapsedMs}
+                runMeta={runMeta}
+                onCancel={cancelRun}
+                result={result}
+                animatedPrediction={animatedPrediction}
+                dsMeta={dsMeta}
+                showMeasured={showMeasured}
+                measuredLabel={measuredLabel}
+                relativeLabel={relativeLabel}
+                debouncedSmiles={debouncedSmiles}
+                theme={theme}
+                serverReady={serverReady}
+              />
             </div>
           </div>
         )}
