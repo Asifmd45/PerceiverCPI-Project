@@ -54,8 +54,8 @@ export function ArchitectureDiagram() {
 
         <g className="arch-node">
           <rect x="520" y="66" width="108" height="54" rx="12" fill="var(--accent)" />
-          <text x="574" y="89" textAnchor="middle" fontSize="12" fontWeight="700" fill="#FFFFFF">Predicted</text>
-          <text x="574" y="105" textAnchor="middle" fontSize="12" fontWeight="700" fill="#FFFFFF">Affinity</text>
+          <text x="574" y="89" textAnchor="middle" fontSize="12" fontWeight="700" fill="var(--on-accent)">Predicted</text>
+          <text x="574" y="105" textAnchor="middle" fontSize="12" fontWeight="700" fill="var(--on-accent)">Affinity</text>
         </g>
       </svg>
     </div>
