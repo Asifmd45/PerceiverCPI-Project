@@ -51,31 +51,31 @@ export function getRelativeLabel(value, min, max) {
 }
 
 export const SMILES_THEME_DARK = {
-  C: "#E6F2F0",
-  N: "#60A5FA",
-  O: "#F87171",
-  S: "#FBBF24",
-  P: "#A78BFA",
-  F: "#6EE7B7",
-  CL: "#6EE7B7",
-  BR: "#FB923C",
+  C: "#C8DAD8",
+  N: "#7BB4F8",
+  O: "#F38B8B",
+  S: "#EDC05C",
+  P: "#A9ADF5",
+  F: "#52D18A",
+  CL: "#52D18A",
+  BR: "#F09B59",
   I: "#C4B5FD",
-  H: "#8FA9A7",
-  BACKGROUND: "#172928",
+  H: "#8EA7A5",
+  BACKGROUND: "#213334",
 };
 
 export const SMILES_THEME_LIGHT = {
-  C: "#0E2A2B",
-  N: "#2563EB",
-  O: "#DC2626",
-  S: "#D97706",
-  P: "#7C3AED",
-  F: "#059669",
-  CL: "#059669",
-  BR: "#EA580C",
-  I: "#7C3AED",
-  H: "#5B7475",
-  BACKGROUND: "#EEF5F4",
+  C: "#1C3638",
+  N: "#1E40AF",
+  O: "#991B1B",
+  S: "#854D0E",
+  P: "#4F46E5",
+  F: "#137336",
+  CL: "#137336",
+  BR: "#9A3412",
+  I: "#4338CA",
+  H: "#4E686A",
+  BACKGROUND: "#E2EAE8",
 };
 
 export const AA_HYDROPHOBIC = new Set(["A", "V", "I", "L", "M", "F", "Y", "W"]);
