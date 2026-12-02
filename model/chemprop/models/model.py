@@ -38,17 +38,18 @@ class InteractionModel(nn.Module):
                 nn.LayerNorm(esm_dim),
                 nn.Linear(esm_dim, args.hidden_size),
             )
+            self.fc_mg = nn.Linear(2048, args.hidden_size)
         else:
             self.embedding_xt = nn.Embedding(args.vocab_size, args.prot_hidden)
             self.conv_in = nn.Conv1d(in_channels=args.sequence_length, out_channels=args.prot_1d_out, kernel_size=1)
             self.convs = nn.ModuleList([nn.Conv1d(args.prot_hidden, 2*args.prot_hidden, args.kernel_size, padding=args.kernel_size//2) for _ in range(args.prot_1dcnn_num)])   # convolutional layers
             self.rnns = nn.ModuleList([nn.GRU(args.prot_1d_out,args.prot_1d_out, num_layers=1, bidirectional=True,  batch_first=True) for _ in range(args.prot_1dcnn_num)])
             self.fc1_xt = nn.Linear(args.prot_hidden*args.prot_1d_out, args.hidden_size)
+            self.fc_mg = nn.Linear(2048, args.hidden_size)
             self.fc_residual_connection = nn.Linear(args.prot_hidden,args.prot_1d_out)
             self.register_buffer('scale', torch.sqrt(torch.FloatTensor([args.alpha])))
             self.norm = nn.LayerNorm(args.prot_1d_out)
 
-        self.fc_mg = nn.Linear(2048, args.hidden_size)
         self.relu = nn.ReLU()
         self.do = nn.Dropout(args.dropout)
 
@@ -68,6 +69,8 @@ class InteractionModel(nn.Module):
         self.create_ffn(args)
 
         initialize_weights(self)
+        if self.protein_encoder == 'esm2':
+            self.esm2_adapter[0].reset_parameters()
 
     def create_encoder(self, args: TrainArgs) -> None:
         """
