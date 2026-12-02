@@ -6,21 +6,27 @@
   --surface: #FFFFFF;
   --surface-2: #EEF5F4;
   --text: #0E2A2B;
-  --muted: #5B7475;
+  --muted: #526B6C;
   --border: #D5E3E1;
+  --line-strong: #B5CCC9;
   --primary: #0F766E;
   --primary-hover: #0B5F58;
   --on-primary: #FFFFFF;
   --tint: #D6EFEB;
+  --ring: rgba(15, 118, 110, 0.22);
+  --glow: rgba(15, 118, 110, 0.05);
+  --hex-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='49' viewBox='0 0 28 49'%3E%3Cpath d='M14 0l14 8.08v16.17L14 32.33 0 24.25V8.08L14 0zm0 49l14-8.08V24.75L14 16.67 0 24.75v16.17L14 49z' fill='none' stroke='%230F766E' stroke-opacity='0.045' stroke-width='1'/%3E%3C/svg%3E");
 
-  /* Secondary accent: Indigo */
+  /* Secondary accent: Indigo (output/result only) */
   --accent: #4F46E5;
   --accent-hover: #4338CA;
+  --accent-bg: #EEF2FF;
   --gradient-primary: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
 
   /* Semantic (WCAG AA on light surface) */
   --success: #15803D;
   --success-bg: #ECFDF5;
+  --success-border: #86EFAC;
   --warning: #92400E;
   --warning-bg: #FFFBEB;
   --warning-border: #F59E0B;
@@ -31,26 +37,30 @@
   --neutral-bg: #F3F4F6;
   --neutral-border: #D1D5DB;
 
+  /* 5-tone amino-acid & SMILES token colors (light) */
+  --aa-hydrophobic: #0E2A2B;
+  --aa-polar: #0F766E;
+  --aa-positive: #1D4ED8;
+  --aa-negative: #B91C1C;
+  --aa-special: #B45309;
+  --aa-unknown: #526B6C;
+  --tok-bond: #526B6C;
+  --tok-bracket: #4F46E5;
+
   /* Elevation */
   --shadow-sm: 0 1px 2px rgba(14, 42, 43, 0.05);
-  --shadow: 0 1px 3px rgba(14, 42, 43, 0.07), 0 6px 20px rgba(14, 42, 43, 0.05);
+  --shadow: 0 1px 3px rgba(14, 42, 43, 0.06), 0 6px 20px rgba(14, 42, 43, 0.04);
   --inner-highlight: none;
 
   /* Typography */
   --font-sans: "Inter Variable", "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
   --text-xs: 0.875rem;
-  /* 14px */
   --text-sm: 1rem;
-  /* 16px */
   --text-md: 1.125rem;
-  /* 18px */
   --text-lg: 1.5rem;
-  /* 24px */
   --text-xl: 2.25rem;
-  /* 36px */
   --text-2xl: 3.5rem;
-  /* 56px */
 
   /* Spacing (4px scale) */
   --sp-1: 4px;
@@ -68,7 +78,7 @@
   --radius-control: 8px;
   --radius-pill: 9999px;
   --container-max: 1280px;
-  --header-h: 64px;
+  --header-h: 58px;
 
   /* Motion */
   --transition: 150ms ease;
@@ -83,16 +93,22 @@
     --text: #E6F2F0;
     --muted: #8FA9A7;
     --border: #25403E;
+    --line-strong: #355956;
     --primary: #2DD4BF;
     --primary-hover: #5EEAD4;
     --on-primary: #062321;
     --tint: #12332F;
+    --ring: rgba(45, 212, 191, 0.25);
+    --glow: rgba(45, 212, 191, 0.06);
+    --hex-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='49' viewBox='0 0 28 49'%3E%3Cpath d='M14 0l14 8.08v16.17L14 32.33 0 24.25V8.08L14 0zm0 49l14-8.08V24.75L14 16.67 0 24.75v16.17L14 49z' fill='none' stroke='%232DD4BF' stroke-opacity='0.04' stroke-width='1'/%3E%3C/svg%3E");
 
     --accent: #6366F1;
     --accent-hover: #818CF8;
+    --accent-bg: rgba(99, 102, 241, 0.14);
 
     --success: #4ADE80;
     --success-bg: #0D291C;
+    --success-border: #166534;
     --warning: #FBBF24;
     --warning-bg: #2B200B;
     --warning-border: #D97706;
@@ -102,6 +118,15 @@
     --neutral: #D1D5DB;
     --neutral-bg: #1F2937;
     --neutral-border: #374151;
+
+    --aa-hydrophobic: #E6F2F0;
+    --aa-polar: #2DD4BF;
+    --aa-positive: #60A5FA;
+    --aa-negative: #F87171;
+    --aa-special: #FBBF24;
+    --aa-unknown: #8FA9A7;
+    --tok-bond: #8FA9A7;
+    --tok-bracket: #818CF8;
 
     --shadow-sm: none;
     --shadow: none;
@@ -115,16 +140,22 @@
   --surface: #FFFFFF;
   --surface-2: #EEF5F4;
   --text: #0E2A2B;
-  --muted: #5B7475;
+  --muted: #526B6C;
   --border: #D5E3E1;
+  --line-strong: #B5CCC9;
   --primary: #0F766E;
   --primary-hover: #0B5F58;
   --on-primary: #FFFFFF;
   --tint: #D6EFEB;
+  --ring: rgba(15, 118, 110, 0.22);
+  --glow: rgba(15, 118, 110, 0.05);
+  --hex-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='49' viewBox='0 0 28 49'%3E%3Cpath d='M14 0l14 8.08v16.17L14 32.33 0 24.25V8.08L14 0zm0 49l14-8.08V24.75L14 16.67 0 24.75v16.17L14 49z' fill='none' stroke='%230F766E' stroke-opacity='0.045' stroke-width='1'/%3E%3C/svg%3E");
   --accent: #4F46E5;
   --accent-hover: #4338CA;
+  --accent-bg: #EEF2FF;
   --success: #15803D;
   --success-bg: #ECFDF5;
+  --success-border: #86EFAC;
   --warning: #92400E;
   --warning-bg: #FFFBEB;
   --warning-border: #F59E0B;
@@ -134,8 +165,16 @@
   --neutral: #374151;
   --neutral-bg: #F3F4F6;
   --neutral-border: #D1D5DB;
+  --aa-hydrophobic: #0E2A2B;
+  --aa-polar: #0F766E;
+  --aa-positive: #1D4ED8;
+  --aa-negative: #B91C1C;
+  --aa-special: #B45309;
+  --aa-unknown: #526B6C;
+  --tok-bond: #526B6C;
+  --tok-bracket: #4F46E5;
   --shadow-sm: 0 1px 2px rgba(14, 42, 43, 0.05);
-  --shadow: 0 1px 3px rgba(14, 42, 43, 0.07), 0 6px 20px rgba(14, 42, 43, 0.05);
+  --shadow: 0 1px 3px rgba(14, 42, 43, 0.06), 0 6px 20px rgba(14, 42, 43, 0.04);
   --inner-highlight: none;
 }
 
@@ -147,14 +186,20 @@
   --text: #E6F2F0;
   --muted: #8FA9A7;
   --border: #25403E;
+  --line-strong: #355956;
   --primary: #2DD4BF;
   --primary-hover: #5EEAD4;
   --on-primary: #062321;
   --tint: #12332F;
+  --ring: rgba(45, 212, 191, 0.25);
+  --glow: rgba(45, 212, 191, 0.06);
+  --hex-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='49' viewBox='0 0 28 49'%3E%3Cpath d='M14 0l14 8.08v16.17L14 32.33 0 24.25V8.08L14 0zm0 49l14-8.08V24.75L14 16.67 0 24.75v16.17L14 49z' fill='none' stroke='%232DD4BF' stroke-opacity='0.04' stroke-width='1'/%3E%3C/svg%3E");
   --accent: #6366F1;
   --accent-hover: #818CF8;
+  --accent-bg: rgba(99, 102, 241, 0.14);
   --success: #4ADE80;
   --success-bg: #0D291C;
+  --success-border: #166534;
   --warning: #FBBF24;
   --warning-bg: #2B200B;
   --warning-border: #D97706;
@@ -164,6 +209,14 @@
   --neutral: #D1D5DB;
   --neutral-bg: #1F2937;
   --neutral-border: #374151;
+  --aa-hydrophobic: #E6F2F0;
+  --aa-polar: #2DD4BF;
+  --aa-positive: #60A5FA;
+  --aa-negative: #F87171;
+  --aa-special: #FBBF24;
+  --aa-unknown: #8FA9A7;
+  --tok-bond: #8FA9A7;
+  --tok-bracket: #818CF8;
   --shadow-sm: none;
   --shadow: none;
   --inner-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.06);
