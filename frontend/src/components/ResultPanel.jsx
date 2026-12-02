@@ -1,4 +1,5 @@
 import DATASETS from "../datasets.json";
+import { getAffinityInterpretation } from "../lib/constants";
 import { CompoundPreview } from "./CompoundPreview";
 import { PipelineProgress } from "./PipelineProgress";
 import { RadialGauge } from "./RadialGauge";
@@ -14,14 +15,14 @@ export function ResultPanel({
   result,
   animatedPrediction,
   dsMeta,
-  showMeasured,
-  measuredLabel,
-  relativeLabel,
   debouncedSmiles,
   theme,
   serverReady,
 }) {
   const showPipeline = loading || status === "error";
+  const interpretation = result
+    ? getAffinityInterpretation(result.dataset, result.prediction)
+    : null;
 
   return (
     <section
@@ -60,7 +61,7 @@ export function ResultPanel({
               value={result.prediction}
               min={dsMeta.min}
               max={dsMeta.max}
-              measuredValue={showMeasured ? measuredLabel : null}
+              measuredValue={null}
             />
           </div>
 
@@ -73,18 +74,14 @@ export function ResultPanel({
             </span>
           </div>
 
-          {showMeasured && (
-            <span className="measured-pill">
-              Measured value: {measuredLabel.toFixed(2)}
-            </span>
+          {interpretation && (
+            <div className="relative-box">
+              <span className={`relative-pill affinity-tier-${interpretation.level}`}>
+                {interpretation.tier}
+              </span>
+              <p className="relative-caption">{interpretation.summary}</p>
+            </div>
           )}
-
-          <div className="relative-box">
-            <span className="relative-pill">{relativeLabel}</span>
-            <p className="relative-caption">
-              relative to this dataset&apos;s test range, not a clinical threshold
-            </p>
-          </div>
 
           <div className="scale-section">
             <div className="scale-labels">
