@@ -1,0 +1,6 @@
+{
+  "deterministic": true,
+  "val_mse": 38.287625,
+  "run1_val_mse": 38.287625,
+  "run2_val_mse": 38.287625
+}
