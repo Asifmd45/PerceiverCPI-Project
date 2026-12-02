@@ -25,7 +25,7 @@ export function ResultPanel({
 
   return (
     <section
-      className={`card result-sticky${result ? " result-active" : ""}`}
+      className={`card card-bordered result-sticky${result ? " result-active" : ""}`}
       aria-labelledby="result-heading"
     >
       <p className="card-eyebrow">02 · PREDICTION</p>
