@@ -240,17 +240,15 @@ export default function App() {
             <section className="hero" aria-label="Overview">
               <p className="eyebrow">COMPOUND-PROTEIN AFFINITY</p>
               <h2 className="hero-headline">
-                Predict how tightly a compound binds a protein
+                Predict how tightly a compound <span className="hero-accent">binds</span> a protein
               </h2>
               <p className="hero-subline">
                 Score small-molecule and amino-acid pairs across benchmark kinase affinity scales.
               </p>
               <div className="hero-chips">
-                <span className="hero-chip">Davis · KIBA · Metz</span>
-                <span className="hex-bullet" aria-hidden="true" />
-                <span className="hero-chip">Novel-pair evaluation</span>
-                <span className="hex-bullet" aria-hidden="true" />
-                <span className="hero-chip">Research prototype</span>
+                <span className="hero-chip"><span className="hex-bullet" aria-hidden="true" />Davis · KIBA · Metz</span>
+                <span className="hero-chip"><span className="hex-bullet" aria-hidden="true" />Novel-pair evaluation</span>
+                <span className="hero-chip"><span className="hex-bullet" aria-hidden="true" />Research prototype</span>
               </div>
             </section>
 
