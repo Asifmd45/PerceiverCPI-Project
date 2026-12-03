@@ -236,7 +236,7 @@ export default function App() {
 
       <main className="container main-content">
         {activeTab === "predict" && (
-          <div className="tab-panel">
+          <div className="tab-panel predict-page">
             <section className="hero" aria-label="Overview">
               <p className="eyebrow">COMPOUND-PROTEIN AFFINITY</p>
               <h2 className="hero-headline">
@@ -250,91 +250,81 @@ export default function App() {
                 <span className="hero-chip"><span className="hex-bullet" aria-hidden="true" />Novel-pair evaluation</span>
                 <span className="hero-chip"><span className="hex-bullet" aria-hidden="true" />Research prototype</span>
               </div>
-            </section>
 
-            <div className="predict-workspace">
-              <aside className="step-rail" aria-hidden="true">
-                <span className="rail-step is-active">01</span>
-                <span className="rail-line" />
-                <span className={`rail-step${result || loading ? " is-active" : ""}`}>02</span>
-                <span className="rail-line" />
-                <span className={`rail-step${result ? " is-active" : ""}`}>03</span>
-              </aside>
-
-              <div className="predict-grid">
-                <section className="card card-bordered" aria-labelledby="predict-heading">
-                  <p className="card-eyebrow">01 · INPUT</p>
-                  <div className="input-context-bar">
-                    <div className="input-context-title">
-                      <h2 id="predict-heading" className="card-title">
-                        Input Pair
-                      </h2>
-                      {dsMeta.scaleLabel && (
-                        <span className="dataset-scale-caption">{dsMeta.scaleLabel}</span>
-                      )}
-                    </div>
-
-                    <div className="input-context-controls">
-                      <div
-                        className="segmented"
-                        role="group"
-                        aria-label="Dataset selection"
-                        style={{
-                          "--seg-idx": Math.max(0, datasetKeys.indexOf(dataset)),
-                          "--seg-count": Math.max(1, datasetKeys.length),
+              <div className="hero-dataset-bar">
+                <div
+                  className="segmented"
+                  role="group"
+                  aria-label="Dataset selection"
+                  style={{
+                    "--seg-idx": Math.max(0, datasetKeys.indexOf(dataset)),
+                    "--seg-count": Math.max(1, datasetKeys.length),
+                  }}
+                >
+                  <span className="seg-indicator" aria-hidden="true" />
+                  {datasetKeys.map((dsKey, idx) => {
+                    const label = DATASETS[dsKey]?.label || dsKey;
+                    return (
+                      <button
+                        key={dsKey}
+                        type="button"
+                        className="seg-btn"
+                        aria-pressed={dataset === dsKey}
+                        onClick={() => handleSelectDataset(dsKey)}
+                        onKeyDown={(e) => {
+                          if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+                            e.preventDefault();
+                            const nextIdx =
+                              e.key === "ArrowRight"
+                                ? (idx + 1) % datasetKeys.length
+                                : (idx - 1 + datasetKeys.length) % datasetKeys.length;
+                            handleSelectDataset(datasetKeys[nextIdx]);
+                            e.currentTarget.parentElement?.querySelectorAll(".seg-btn")?.[nextIdx]?.focus();
+                          }
                         }}
                       >
-                        <span className="seg-indicator" aria-hidden="true" />
-                        {datasetKeys.map((dsKey, idx) => {
-                          const label = DATASETS[dsKey]?.label || dsKey;
-                          return (
-                            <button
-                              key={dsKey}
-                              type="button"
-                              className="seg-btn"
-                              aria-pressed={dataset === dsKey}
-                              onClick={() => handleSelectDataset(dsKey)}
-                              onKeyDown={(e) => {
-                                if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
-                                  e.preventDefault();
-                                  const nextIdx =
-                                    e.key === "ArrowRight"
-                                      ? (idx + 1) % datasetKeys.length
-                                      : (idx - 1 + datasetKeys.length) % datasetKeys.length;
-                                  handleSelectDataset(datasetKeys[nextIdx]);
-                                  e.currentTarget.parentElement?.querySelectorAll(".seg-btn")?.[nextIdx]?.focus();
-                                }
-                              }}
-                            >
-                              {label}
-                            </button>
-                          );
-                        })}
-                      </div>
+                        {label}
+                      </button>
+                    );
+                  })}
+                </div>
 
-                      {availableVersions.length > 1 && (
-                        <div className="select-wrap">
-                          <label htmlFor="version-select" className="sr-only">
-                            Model version
-                          </label>
-                          <select
-                            id="version-select"
-                            className="select-control"
-                            value={version}
-                            onChange={(e) => setVersion(e.target.value)}
-                          >
-                            {availableVersions.map((v) => (
-                              <option key={v} value={v}>
-                                {v === "baseline" ? "Baseline · 1D-CNN protein encoder" : v}
-                              </option>
-                            ))}
-                          </select>
-                        </div>
-                      )}
-                    </div>
+                {dsMeta.scaleLabel && (
+                  <span className="dataset-scale-caption">{dsMeta.scaleLabel}</span>
+                )}
+
+                {availableVersions.length > 1 && (
+                  <div className="select-wrap">
+                    <label htmlFor="version-select" className="sr-only">
+                      Model version
+                    </label>
+                    <select
+                      id="version-select"
+                      className="select-control"
+                      value={version}
+                      onChange={(e) => setVersion(e.target.value)}
+                    >
+                      {availableVersions.map((v) => (
+                        <option key={v} value={v}>
+                          {v === "baseline" ? "Baseline · 1D-CNN protein encoder" : v}
+                        </option>
+                      ))}
+                    </select>
                   </div>
+                )}
+              </div>
+            </section>
 
-                  <form onSubmit={handlePredict} noValidate>
+            <section className="predict-section" aria-labelledby="predict-heading">
+              <div className="section-heading-row">
+                <h2 id="predict-heading" className="section-heading">
+                  <span className="section-num">01 —</span> Input molecules
+                </h2>
+              </div>
+
+              <form onSubmit={handlePredict} noValidate>
+                <div className="inputs-split">
+                  <div className="input-col">
                     <SmilesEditor
                       value={smiles}
                       onChange={handleSmilesChange}
@@ -348,7 +338,9 @@ export default function App() {
                       theme={theme}
                       flash={editorFlash}
                     />
+                  </div>
 
+                  <div className="input-col">
                     <SequenceEditor
                       value={sequence}
                       onChange={handleSequenceChange}
@@ -360,106 +352,106 @@ export default function App() {
                       }}
                       flash={editorFlash}
                     />
+                  </div>
+                </div>
 
-                    <div className="examples-disclosure">
-                      <button
-                        type="button"
-                        className="examples-toggle"
-                        aria-expanded={examplesOpen}
-                        onClick={() => setExamplesOpen((prev) => !prev)}
-                      >
-                        <span>Try an example (Davis)</span>
-                        <span className="examples-toggle-state">
-                          {examplesOpen ? "Hide" : "Show"}
-                        </span>
-                      </button>
+                <div className="examples-disclosure">
+                  <button
+                    type="button"
+                    className="examples-toggle"
+                    aria-expanded={examplesOpen}
+                    onClick={() => setExamplesOpen((prev) => !prev)}
+                  >
+                    <span>Try an example</span>
+                    <span className="examples-toggle-state">
+                      {examplesOpen ? "Hide" : "Show"}
+                    </span>
+                  </button>
 
-                      {examplesOpen && (
-                        <div className="examples-drawer">
-                          <div className="example-grid">
-                            {EXAMPLES.map((ex) => (
-                              <button
-                                key={ex.id}
-                                type="button"
-                                className={`example-card${activeExampleId === ex.id ? " active" : ""}`}
-                                onClick={() => handleExampleClick(ex)}
-                              >
-                                <span className="ex-protein-row">
-                                  {activeExampleId === ex.id && (
-                                    <span className="hex-bullet" aria-hidden="true" />
-                                  )}
-                                  <span className="ex-protein">{ex.protein_name}</span>
-                                </span>
-                                <span className="ex-meta-row">
-                                  <span>{ex.label_tag.replace(/\s*\([^)]*\)/, "")}</span>
-                                </span>
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-                      )}
+                  {examplesOpen && (
+                    <div className="examples-drawer">
+                      <div className="example-grid">
+                        {EXAMPLES.map((ex) => (
+                          <button
+                            key={ex.id}
+                            type="button"
+                            className={`example-card${activeExampleId === ex.id ? " active" : ""}`}
+                            onClick={() => handleExampleClick(ex)}
+                          >
+                            <span className="ex-protein-row">
+                              {activeExampleId === ex.id && (
+                                <span className="hex-bullet" aria-hidden="true" />
+                              )}
+                              <span className="ex-protein">{ex.protein_name}</span>
+                            </span>
+                            <span className="ex-meta-row">
+                              <span>{ex.label_tag.replace(/\s*\([^)]*\)/, "")}</span>
+                            </span>
+                          </button>
+                        ))}
+                      </div>
                     </div>
+                  )}
+                </div>
 
-                  <div className="actions-row">
+                <div className="actions-row actions-row-predict">
+                  <button
+                    type="submit"
+                    className="btn-primary"
+                    disabled={loading}
+                  >
+                    {loading && <span className="spinner" aria-hidden="true" />}
+                    {loading
+                      ? PIPELINE_STAGES[Math.max(0, activeStage)]?.buttonLabel || "Predicting..."
+                      : !serverReady
+                        ? "Server is starting"
+                        : "Predict affinity"}
+                  </button>
+
+                  {(smiles || sequence || result || status === "error") && (
                     <button
-                      type="submit"
-                      className="btn-primary"
+                      type="button"
+                      className="btn-secondary"
+                      onClick={handleClear}
                       disabled={loading}
                     >
-                      {loading && <span className="spinner" aria-hidden="true" />}
-                      {loading
-                        ? PIPELINE_STAGES[Math.max(0, activeStage)]?.buttonLabel || "Predicting..."
-                        : !serverReady
-                          ? "Server is starting"
-                          : "Predict affinity"}
+                      Clear
                     </button>
+                  )}
+                </div>
 
-                    {(smiles || sequence || result || status === "error") && (
-                      <button
-                        type="button"
-                        className="btn-secondary"
-                        onClick={handleClear}
-                        disabled={loading}
-                      >
-                        Clear
-                      </button>
-                    )}
+                {dataset === "kiba" && (
+                  <div className="alert alert-warning" role="note">
+                    <strong>Lower confidence on KIBA:</strong> The KIBA baseline was trained with a reduced budget (35 epochs). Test MSE 0.887 is higher than the original paper.
                   </div>
+                )}
 
-                  {dataset === "kiba" && (
-                    <div className="alert alert-warning" role="note">
-                      <strong>Lower confidence on KIBA:</strong> The KIBA baseline was trained with a reduced budget (35 epochs). Test MSE 0.887 is higher than the original paper.
-                    </div>
-                  )}
+                {errorMsg && (
+                  <div className="alert alert-error" role="alert">
+                    {errorMsg}
+                  </div>
+                )}
+              </form>
+            </section>
 
-                  {errorMsg && (
-                    <div className="alert alert-error" role="alert">
-                      {errorMsg}
-                    </div>
-                  )}
-                </form>
-              </section>
-
-              <ResultPanel
-                loading={loading}
-                status={status}
-                activeStage={activeStage}
-                failedStage={failedStage}
-                elapsedMs={elapsedMs}
-                runMeta={runMeta}
-                onCancel={cancelRun}
-                result={result}
-                animatedPrediction={animatedPrediction}
-                dsMeta={dsMeta}
-                showMeasured={showMeasured}
-                measuredLabel={measuredLabel}
-                relativeLabel={relativeLabel}
-                debouncedSmiles={debouncedSmiles}
-                theme={theme}
-                serverReady={serverReady}
-              />
-              </div>
-            </div>
+            <ResultPanel
+              loading={loading}
+              status={status}
+              activeStage={activeStage}
+              failedStage={failedStage}
+              elapsedMs={elapsedMs}
+              runMeta={runMeta}
+              onCancel={cancelRun}
+              result={result}
+              animatedPrediction={animatedPrediction}
+              dsMeta={dsMeta}
+              showMeasured={showMeasured}
+              measuredLabel={measuredLabel}
+              relativeLabel={relativeLabel}
+              debouncedSmiles={debouncedSmiles}
+              theme={theme}
+              serverReady={serverReady}
+            />
           </div>
         )}
 

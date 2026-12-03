@@ -162,7 +162,7 @@ export function SequenceEditor({ value, onChange, onClear, flash }) {
       <div className="editor-header">
         <div className="editor-title-group">
           <label htmlFor="sequence-input" className="mono-label">
-            PROTEIN SEQUENCE
+            Protein · Sequence
           </label>
           <span className="char-count">{analysis.clean.length} aa</span>
         </div>

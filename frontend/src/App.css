@@ -2196,3 +2196,144 @@ body::before {
   background: var(--error-bg);
   color: var(--error);
 }
+
+
+/* ==========================================================================
+   Predict Page Flat Redesign (No Nested Cards)
+   ========================================================================== */
+
+.hero-dataset-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-3);
+  margin-top: var(--sp-4);
+}
+
+.hero-dataset-bar .segmented {
+  min-width: 240px;
+}
+
+.predict-section {
+  margin-bottom: var(--sp-8);
+}
+
+.section-heading-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-4);
+  padding-bottom: var(--sp-2);
+  border-bottom: 1px solid var(--border);
+}
+
+.section-heading {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--text);
+}
+
+.section-num {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--primary);
+  margin-right: var(--sp-1);
+}
+
+.inputs-split {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--sp-5);
+  margin-bottom: var(--sp-4);
+}
+
+@media (min-width: 768px) {
+  .inputs-split {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--sp-6);
+    align-items: start;
+  }
+}
+
+.input-col {
+  min-width: 0;
+}
+
+.input-col .field {
+  margin-bottom: 0;
+}
+
+.input-col .editor-panel {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: none;
+}
+
+.input-col .overlay-wrap {
+  background: var(--surface-2);
+}
+
+@media (min-width: 768px) {
+  .input-col .overlay-smiles,
+  .input-col .overlay-sequence {
+    min-height: 112px;
+  }
+}
+
+.actions-row-predict {
+  margin-top: var(--sp-4);
+}
+
+.result-surface {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  padding: var(--sp-5);
+}
+
+.result-active-clean .result-surface {
+  border-top: 2px solid var(--primary);
+}
+
+.result-idle-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--sp-5);
+  align-items: center;
+}
+
+.result-clean-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--sp-5);
+  align-items: center;
+}
+
+@media (min-width: 768px) {
+  .result-idle-grid {
+    grid-template-columns: 300px 1fr;
+    gap: var(--sp-6);
+  }
+
+  .result-clean-grid {
+    grid-template-columns: 1fr 260px;
+    gap: var(--sp-6);
+  }
+}
+
+.result-idle-grid .preview-box {
+  margin-bottom: 0;
+}
+
+.result-guide-col .steps-hint {
+  margin: 0;
+}
+
+.result-clean-grid .gauge-wrap {
+  margin: 0;
+}

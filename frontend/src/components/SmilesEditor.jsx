@@ -148,7 +148,7 @@ export function SmilesEditor({ value, onChange, onClear, theme, flash }) {
       <div className="editor-header">
         <div className="editor-title-group">
           <label htmlFor="smiles-input" className="mono-label">
-            SMILES
+            Compound · SMILES
           </label>
           <span className="char-count">{value.trim().length} chars</span>
         </div>
