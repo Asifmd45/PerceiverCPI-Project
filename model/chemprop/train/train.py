@@ -10,6 +10,7 @@ from tqdm import tqdm
 
 from chemprop.args import TrainArgs
 from chemprop.data import MoleculeDataLoader, MoleculeDataset
+from chemprop.features.esm2_cache import batch_esm2_embeddings, load_esm2_cache
 from chemprop.models import InteractionModel
 from chemprop.nn_utils import compute_gnorm, compute_pnorm, NoamLR
 import numpy as np
@@ -58,21 +59,26 @@ def train(model: InteractionModel,
         data_weights = torch.Tensor(data_weights_batch).unsqueeze(1)
         # Run model
         model.zero_grad()
-        dummy_array = [0]*args.sequence_length
+        if getattr(args, 'protein_encoder', 'cnn') == 'esm2':
+            esm2_cache, _ = load_esm2_cache(args.esm2_cache_dir, args.esm2_model, args.max_protein_len)
+            sequence_tensor, prot_mask = batch_esm2_embeddings(protein_sequence_batch, esm2_cache, args.max_protein_len)
+        else:
+            dummy_array = [0]*args.sequence_length
 
-        sequence_2_ar = [list(tokenizer.encode(list(t[0]))) + dummy_array for t in protein_sequence_batch]
-        new_ar = []
+            sequence_2_ar = [list(tokenizer.encode(list(t[0]))) + dummy_array for t in protein_sequence_batch]
+            new_ar = []
 
-        for arr in sequence_2_ar:
-            while len(arr)>args.sequence_length:
-                arr.pop(len(arr)-1)
-            # print(len(arr)
-            new_ar.append(np.zeros(args.sequence_length)+np.array(arr))
-        
-        # convert list_sequence to tensor
-        sequence_tensor = torch.LongTensor(new_ar)
+            for arr in sequence_2_ar:
+                while len(arr)>args.sequence_length:
+                    arr.pop(len(arr)-1)
+                # print(len(arr)
+                new_ar.append(np.zeros(args.sequence_length)+np.array(arr))
+            
+            # convert list_sequence to tensor
+            sequence_tensor = torch.LongTensor(new_ar)
+            prot_mask = None
         add_feature = torch.Tensor(add_feature)
-        preds = model(mol_batch, sequence_tensor, add_feature,features_batch, atom_descriptors_batch, atom_features_batch, bond_features_batch)
+        preds = model(mol_batch, sequence_tensor, add_feature,features_batch, atom_descriptors_batch, atom_features_batch, bond_features_batch, prot_mask=prot_mask)
 
         # Move tensors to correct device
         mask = mask.to(preds.device)

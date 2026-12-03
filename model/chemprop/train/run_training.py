@@ -16,6 +16,7 @@ from .train import train
 from chemprop.args import TrainArgs
 from chemprop.constants import MODEL_FILE_NAME
 from chemprop.data import get_class_sizes, get_data, MoleculeDataLoader, MoleculeDataset, set_cache_graph, split_data
+from chemprop.features.esm2_cache import load_esm2_cache
 from chemprop.models import InteractionModel
 from chemprop.nn_utils import param_count, param_count_all
 from chemprop.utils import build_optimizer, build_lr_scheduler, get_loss_func, load_checkpoint, makedirs, \
@@ -201,6 +202,8 @@ def run_training(args: TrainArgs,
             model = load_checkpoint(args.checkpoint_paths[model_idx], logger=logger)
         else:
             debug(f'Building model {model_idx}')
+            if getattr(args, 'protein_encoder', 'cnn') == 'esm2':
+                _, args.esm2_dim = load_esm2_cache(args.esm2_cache_dir, args.esm2_model, args.max_protein_len)
             model = InteractionModel(args)
             
         # Optionally, overwrite weights:

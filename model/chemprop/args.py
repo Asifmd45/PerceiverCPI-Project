@@ -422,6 +422,21 @@ class TrainArgs(CommonArgs):
 
     kernel_size: int = 7
 
+    protein_encoder: Literal['cnn', 'esm2'] = 'cnn'
+    """Protein encoder backbone: original 1D-CNN or cached frozen ESM-2 embeddings."""
+
+    esm2_model: str = 'esm2_t12_35M_UR50D'
+    """ESM-2 model identifier used to build/load cached protein embeddings."""
+
+    esm2_cache_dir: str = 'esm2_cache'
+    """Directory containing cached ESM-2 protein embeddings."""
+
+    max_protein_len: int = 500
+    """Maximum protein residue length (must match cache truncation)."""
+
+    esm2_dim: Optional[int] = None
+    """Embedding dimension of cached ESM-2 features (populated automatically)."""
+
     def __init__(self, *args, **kwargs) -> None:
         super(TrainArgs, self).__init__(*args, **kwargs)
         self._task_names = None
@@ -660,6 +675,9 @@ class PredictArgs(CommonArgs):
     prot_1dcnn_num: int = 3
 
     kernel_size: int = 7
+
+    esm2_cache_dir: str = 'esm2_cache'
+    """Directory containing cached ESM-2 protein embeddings."""
     @property
     def ensemble_size(self) -> int:
         """The number of models in the ensemble."""
