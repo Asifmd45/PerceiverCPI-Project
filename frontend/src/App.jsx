@@ -463,95 +463,138 @@ export default function App() {
                 Benchmark Results (Novel Pair, Fold 0)
               </h2>
               <p className="section-lead">
-                Comparison of our reproduced single-fold checkpoints against the original paper&apos;s reported metrics (lower MSE is better; higher CI is better).
+                Comparison of our reproduced single-fold checkpoints against the original paper&apos;s reported metrics (lower MSE is better; higher CI and Spearman are better).
               </p>
             </header>
 
-            <section className="card card-bordered" aria-labelledby="results-heading">
-              <p className="card-eyebrow">01 · METRICS</p>
+            <section className="predict-section" aria-labelledby="results-datasets-heading">
+              <div className="section-heading-row">
+                <h3 id="results-datasets-heading" className="section-heading">
+                  <span className="section-num">01 —</span> Benchmark datasets
+                </h3>
+              </div>
+              <div className="charts-grid">
+                {BENCHMARK_ROWS.map((row) => (
+                  <DatasetChartCard key={row.dataset} row={row} />
+                ))}
+              </div>
+            </section>
 
-            <div className="charts-grid">
-              {BENCHMARK_ROWS.map((row) => (
-                <DatasetChartCard key={row.dataset} row={row} />
-              ))}
-            </div>
-
-            <h3 className="table-heading">Full Benchmark Table</h3>
-            <div className="table-wrap">
-              <table className="results-table">
-                <thead>
-                  <tr>
-                    <th scope="col">Dataset</th>
-                    <th scope="col">Ours MSE</th>
-                    <th scope="col">Ours CI</th>
-                    <th scope="col">Paper MSE</th>
-                    <th scope="col">Paper CI</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {BENCHMARK_ROWS.map((row) => (
-                    <tr key={row.dataset}>
-                      <td>{row.dataset}</td>
-                      <td>{row.oursMse.toFixed(3)}</td>
-                      <td className={row.oursCi < 0.5 ? "ci-flagged" : undefined}>
-                        {row.oursCi.toFixed(3)}
-                        {row.oursCi < 0.5 ? " (below 0.5)" : ""}
-                      </td>
-                      <td>{row.paperMse.toFixed(3)}</td>
-                      <td>{row.paperCi.toFixed(3)}</td>
+            <section className="predict-section" aria-labelledby="results-table-heading">
+              <div className="section-heading-row">
+                <h3 id="results-table-heading" className="section-heading">
+                  <span className="section-num">02 —</span> Baseline vs. original paper
+                </h3>
+              </div>
+              <div className="table-wrap">
+                <table className="results-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Dataset</th>
+                      <th scope="col">Our Baseline MSE ↓</th>
+                      <th scope="col">Paper MSE ↓</th>
+                      <th scope="col">Our Baseline CI ↑</th>
+                      <th scope="col">Paper CI ↑</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+                  <tbody>
+                    {BENCHMARK_ROWS.map((row) => (
+                      <tr key={row.dataset}>
+                        <td>{row.dataset}</td>
+                        <td>{row.oursMse.toFixed(3)}</td>
+                        <td>{row.paperMse.toFixed(3)}</td>
+                        <td className={row.oursCi < 0.5 ? "ci-flagged" : undefined}>
+                          {row.oursCi.toFixed(3)}
+                          {row.oursCi < 0.5 ? " (below 0.5)" : ""}
+                        </td>
+                        <td>{row.paperCi.toFixed(3)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
 
-            <ul className="footnotes">
-              <li>
-                Trained under a reduced budget (1 fold, ensemble of 1, 35–50 epochs) compared to the original paper (5 folds, ensemble of 3, 150 epochs).
-              </li>
-              <li>
-                Differences under ~0.06 MSE are within expected run-to-run variance for this training setup.
-              </li>
-              <li>
-                The cross-domain Davis → PDBbind CI (0.477) is below 0.5, meaning ranking is no better than random.
-              </li>
-              <li>
-                The KIBA baseline MSE (0.887) is worse than always predicting the training mean.
-              </li>
-            </ul>
+            <section className="predict-section" aria-labelledby="results-esm2-heading">
+              <div className="section-heading-row">
+                <h3 id="results-esm2-heading" className="section-heading">
+                  <span className="section-num">03 —</span> ESM-2 extension (offline ablation)
+                </h3>
+              </div>
+              <p className="section-lead results-subcopy">
+                Offline extension of the original Perceiver CPI protein encoder (frozen ESM-2 35M, mean-pooled + adapter) evaluated on Davis novel-pair fold 0 (single seed). Not deployed in the live app.
+              </p>
 
-            <h3 className="table-heading" style={{ marginTop: "var(--sp-6)" }}>
-              Extension: frozen ESM-2 (35M) protein encoder, Davis novel-pair fold 0, single seed
-            </h3>
-            <div className="table-wrap">
-              <table className="results-table">
-                <thead>
-                  <tr>
-                    <th scope="col">Model</th>
-                    <th scope="col">MSE (lower better)</th>
-                    <th scope="col">CI (higher better)</th>
-                    <th scope="col">Spearman (higher better)</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td>Baseline · 1D-CNN protein encoder</td>
-                    <td>0.437</td>
-                    <td>0.612</td>
-                    <td>0.172</td>
-                  </tr>
-                  <tr>
-                    <td>ESM-2 (35M, mean-pooled)</td>
-                    <td>0.498</td>
-                    <td>0.641</td>
-                    <td>0.216</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-            <p className="scale-disclaimer" style={{ marginTop: "var(--sp-3)" }}>
-              two-way cluster bootstrap, ESM-2 minus baseline: MSE +0.061 [-0.020, +0.173], CI +0.029 [-0.053, +0.163]: no reliable difference at this budget. Evaluated offline; not deployed in this app.
-            </p>
+              <div className="table-wrap">
+                <table className="results-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Metric</th>
+                      <th scope="col">Direction</th>
+                      <th scope="col">Baseline (1D-CNN)</th>
+                      <th scope="col">ESM-2 (35M)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>Best Validation MSE</td>
+                      <td className="metric-dir">Lower is better</td>
+                      <td>0.551</td>
+                      <td>0.486</td>
+                    </tr>
+                    <tr>
+                      <td>Test MSE</td>
+                      <td className="metric-dir">Lower is better</td>
+                      <td>0.437</td>
+                      <td>0.498</td>
+                    </tr>
+                    <tr>
+                      <td>Test CI</td>
+                      <td className="metric-dir">Higher is better</td>
+                      <td>0.612</td>
+                      <td>0.641</td>
+                    </tr>
+                    <tr>
+                      <td>Test Spearman</td>
+                      <td className="metric-dir">Higher is better</td>
+                      <td>0.172</td>
+                      <td>0.216</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div className="esm2-takeaway">
+                <p>
+                  <strong>Honest summary:</strong> ESM-2 improves Test CI (0.612 → 0.641) and Test Spearman (0.172 → 0.216), but has higher Test MSE (0.437 → 0.498). Neither model shows an overall win at this single-seed budget.
+                </p>
+                <p className="scale-disclaimer">
+                  Two-way cluster bootstrap (82 proteins × 14 compounds, ESM-2 minus baseline): MSE +0.061 [-0.020, +0.173], CI +0.029 [-0.053, +0.163] — no reliable difference at this budget.
+                </p>
+              </div>
+            </section>
+
+            <section className="predict-section" aria-labelledby="results-notes-heading">
+              <details className="notes-disclosure" open>
+                <summary id="results-notes-heading" className="notes-summary">
+                  <span><span className="section-num">04 —</span> Methodology &amp; limitations</span>
+                  <span className="examples-toggle-state">Toggle</span>
+                </summary>
+                <ul className="footnotes">
+                  <li>
+                    Trained under a reduced budget (1 fold, ensemble of 1, 35–50 epochs) compared to the original paper (5 folds, ensemble of 3, 150 epochs).
+                  </li>
+                  <li>
+                    Differences under ~0.06 MSE are within expected run-to-run variance for this training setup.
+                  </li>
+                  <li>
+                    The cross-domain Davis → PDBbind CI (0.477) is below 0.5, meaning ranking is no better than random.
+                  </li>
+                  <li>
+                    The KIBA baseline MSE (0.887) is worse than always predicting the training mean.
+                  </li>
+                </ul>
+              </details>
             </section>
           </div>
         )}
