@@ -1,5 +1,6 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { cleanSequenceInput, getAaClass } from "../lib/constants";
+import { lookupProteinSequence } from "../lib/lookup";
 
 function buildOverlaySegments(raw, colorEnabled) {
   if (!raw) return [];
@@ -63,8 +64,18 @@ function buildNumberedRows(cleanSeq) {
 export function SequenceEditor({ value, onChange, onClear, flash }) {
   const preRef = useRef(null);
   const textareaRef = useRef(null);
+  const lookupAbortRef = useRef(null);
   const [colorsOn, setColorsOn] = useState(true);
   const [showBlocks, setShowBlocks] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [searching, setSearching] = useState(false);
+  const [lookupFeedback, setLookupFeedback] = useState(null);
+
+  useEffect(() => {
+    return () => {
+      lookupAbortRef.current?.abort();
+    };
+  }, []);
 
   const analysis = useMemo(() => {
     const lines = value.trim().split(/\r?\n/);
@@ -100,11 +111,50 @@ export function SequenceEditor({ value, onChange, onClear, flash }) {
     try {
       const text = await navigator.clipboard.readText();
       if (text) {
+        setLookupFeedback(null);
         onChange({ target: { value: text } });
       }
     } catch {
       textareaRef.current?.focus();
     }
+  }
+
+  async function handleLookup() {
+    const q = searchQuery.trim();
+    if (!q) {
+      setLookupFeedback({ type: "error", text: "Enter a protein/gene name or UniProt ID." });
+      return;
+    }
+    lookupAbortRef.current?.abort();
+    const controller = new AbortController();
+    lookupAbortRef.current = controller;
+
+    setSearching(true);
+    setLookupFeedback(null);
+    try {
+      const res = await lookupProteinSequence(q, controller.signal);
+      if (controller.signal.aborted) return;
+      onChange({ target: { value: res.sequence } });
+      const label = res.geneName || res.proteinName;
+      setLookupFeedback({
+        type: "ok",
+        text: `Picked ${label} (${res.accession} · ${res.length.toLocaleString()} aa)`,
+      });
+    } catch (err) {
+      if (err?.name === "UserCancelledError" || controller.signal.aborted) return;
+      setLookupFeedback({ type: "error", text: err?.message || "Lookup failed." });
+    } finally {
+      if (lookupAbortRef.current === controller) {
+        setSearching(false);
+      }
+    }
+  }
+
+  function handleClearAll() {
+    lookupAbortRef.current?.abort();
+    setSearching(false);
+    setLookupFeedback(null);
+    onClear();
   }
 
   return (
@@ -148,7 +198,7 @@ export function SequenceEditor({ value, onChange, onClear, flash }) {
             <button
               type="button"
               className="btn-ghost editor-action-btn"
-              onClick={onClear}
+              onClick={handleClearAll}
               title="Clear protein sequence"
               aria-label="Clear protein sequence"
             >
@@ -157,6 +207,39 @@ export function SequenceEditor({ value, onChange, onClear, flash }) {
           )}
         </div>
       </div>
+
+      <div className="editor-search-bar">
+        <input
+          type="text"
+          className="editor-search-input"
+          placeholder="Search protein / gene / UniProt ID (e.g. EGFR, P00533) — or paste sequence below"
+          aria-label="Search protein by gene name or UniProt ID"
+          value={searchQuery}
+          onChange={(e) => {
+            setSearchQuery(e.target.value);
+            if (lookupFeedback?.type === "error") setLookupFeedback(null);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              handleLookup();
+            }
+          }}
+        />
+        <button
+          type="button"
+          className="editor-search-btn"
+          onClick={handleLookup}
+          disabled={searching || !searchQuery.trim()}
+        >
+          {searching ? "Searching…" : "Lookup"}
+        </button>
+      </div>
+      {lookupFeedback && (
+        <div className={`editor-lookup-msg is-${lookupFeedback.type}`} role="status">
+          {lookupFeedback.text}
+        </div>
+      )}
 
       <div className="overlay-wrap overlay-sequence">
         <pre ref={preRef} className="overlay-pre" aria-hidden="true">
@@ -181,7 +264,10 @@ export function SequenceEditor({ value, onChange, onClear, flash }) {
           autoCorrect="off"
           placeholder="Paste raw amino-acid sequence or FASTA (>header optional)"
           value={value}
-          onChange={onChange}
+          onChange={(e) => {
+            setLookupFeedback(null);
+            onChange(e);
+          }}
           onScroll={handleScroll}
         />
       </div>

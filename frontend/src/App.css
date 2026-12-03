@@ -2117,3 +2117,82 @@ body::before {
     animation: none;
   }
 }
+
+
+/* ==========================================================================
+   Editor Name Lookup Bar (PubChem & UniProt)
+   ========================================================================== */
+
+.editor-search-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-3);
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border);
+}
+
+.editor-search-input {
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  padding: 0 var(--sp-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  transition: border-color var(--transition);
+}
+
+.editor-search-input::placeholder {
+  color: var(--muted);
+}
+
+.editor-search-input:focus {
+  outline: none;
+  border-color: var(--primary);
+}
+
+.editor-search-btn {
+  height: 32px;
+  padding: 0 var(--sp-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--primary);
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background var(--transition), border-color var(--transition);
+}
+
+.editor-search-btn:hover:not(:disabled) {
+  background: var(--tint);
+  border-color: var(--primary);
+}
+
+.editor-search-btn:disabled {
+  color: var(--muted);
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.editor-lookup-msg {
+  padding: 4px var(--sp-3);
+  font-size: var(--text-xs);
+  border-bottom: 1px solid var(--border);
+}
+
+.editor-lookup-msg.is-ok {
+  background: var(--tint);
+  color: var(--primary);
+}
+
+.editor-lookup-msg.is-error {
+  background: var(--error-bg);
+  color: var(--error);
+}

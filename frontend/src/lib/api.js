@@ -1,4 +1,4 @@
-import { FETCH_TIMEOUT_MS } from "./constants";
+import { FETCH_TIMEOUT_MS } from "./constants.js";
 
 export async function fetchWithTimeout(
   url,
