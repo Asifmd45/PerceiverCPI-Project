@@ -7,6 +7,9 @@ export function DatasetChartCard({ row }) {
   const mseMax = Math.max(row.oursMse, row.paperMse, 0.001);
   const ciMax = Math.max(row.oursCi, row.paperCi, 1);
   const ciBelowRandom = row.oursCi < 0.5;
+  const isCrossDomain = row.dataset.includes("PDBbind");
+  const title = isCrossDomain ? "Davis → PDBbind" : row.dataset;
+  const setting = isCrossDomain ? "Cross-Domain" : "Novel Pair · Fold 0";
 
   function formatDelta(d) {
     return `${d >= 0 ? "+" : ""}${d.toFixed(3)} vs paper`;
@@ -15,19 +18,22 @@ export function DatasetChartCard({ row }) {
   return (
     <article className="chart-card">
       <div className="chart-header">
-        <h3 className="chart-title">{row.dataset}</h3>
+        <div>
+          <h3 className="chart-title">{title}</h3>
+          <span className="chart-setting">{setting}</span>
+        </div>
         {ciBelowRandom && (
-          <span className="flag-pill">CI below 0.5 (random ranking)</span>
+          <span className="flag-pill">CI &lt; 0.5 (random)</span>
         )}
       </div>
 
       <div className="metric-block">
         <div className="metric-head">
-          <span className="metric-name">MSE (lower is better)</span>
+          <span className="metric-name">MSE · lower is better</span>
           <span className="delta-row">
             <span className="delta-chip">{formatDelta(mseDelta)}</span>
             {mseWithinNoise && (
-              <span className="noise-note">within run-to-run noise</span>
+              <span className="noise-note">within noise</span>
             )}
           </span>
         </div>
@@ -55,7 +61,7 @@ export function DatasetChartCard({ row }) {
 
       <div className="metric-block">
         <div className="metric-head">
-          <span className="metric-name">CI (higher is better)</span>
+          <span className="metric-name">CI · higher is better</span>
           <span className="delta-chip">{formatDelta(ciDelta)}</span>
         </div>
         <div className="bar-row">
