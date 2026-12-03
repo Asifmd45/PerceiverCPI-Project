@@ -36,7 +36,7 @@ MORGAN_RADIUS = 2
 MORGAN_BITS = 2048
 VALID_AA_CHARS = set("ACDEFGHIKLMNPQRSTVWYX")
 
-app = FastAPI(title="PerceiverCPI API", version="1.0.0")
+app = FastAPI(title="BindScope API", version="1.0.0")
 
 raw_origins = os.environ.get("ALLOWED_ORIGINS", "*").strip()
 allowed_origins = ["*"] if raw_origins == "*" else [o.strip() for o in raw_origins.split(",") if o.strip()]

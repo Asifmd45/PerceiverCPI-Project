@@ -30,17 +30,27 @@ class InteractionModel(nn.Module):
         self.classification = args.dataset_type == 'classification'
         self.multiclass = args.dataset_type == 'multiclass'
         self.featurizer = featurizer
+        self.protein_encoder = getattr(args, 'protein_encoder', 'cnn')
 
-        self.embedding_xt = nn.Embedding(args.vocab_size, args.prot_hidden)
-        self.conv_in = nn.Conv1d(in_channels=args.sequence_length, out_channels=args.prot_1d_out, kernel_size=1)
-        self.convs = nn.ModuleList([nn.Conv1d(args.prot_hidden, 2*args.prot_hidden, args.kernel_size, padding=args.kernel_size//2) for _ in range(args.prot_1dcnn_num)])   # convolutional layers
-        self.rnns = nn.ModuleList([nn.GRU(args.prot_1d_out,args.prot_1d_out, num_layers=1, bidirectional=True,  batch_first=True) for _ in range(args.prot_1dcnn_num)])
-        self.fc1_xt = nn.Linear(args.prot_hidden*args.prot_1d_out, args.hidden_size)
-        self.fc_mg = nn.Linear(2048, args.hidden_size)
-        self.fc_residual_connection = nn.Linear(args.prot_hidden,args.prot_1d_out)
-        self.register_buffer('scale', torch.sqrt(torch.FloatTensor([args.alpha])))
+        if self.protein_encoder == 'esm2':
+            esm_dim = getattr(args, 'esm2_dim', None) or 480
+            self.esm2_adapter = nn.Sequential(
+                nn.LayerNorm(esm_dim),
+                nn.Linear(esm_dim, args.hidden_size),
+            )
+            self.fc_mg = nn.Linear(2048, args.hidden_size)
+        else:
+            self.embedding_xt = nn.Embedding(args.vocab_size, args.prot_hidden)
+            self.conv_in = nn.Conv1d(in_channels=args.sequence_length, out_channels=args.prot_1d_out, kernel_size=1)
+            self.convs = nn.ModuleList([nn.Conv1d(args.prot_hidden, 2*args.prot_hidden, args.kernel_size, padding=args.kernel_size//2) for _ in range(args.prot_1dcnn_num)])   # convolutional layers
+            self.rnns = nn.ModuleList([nn.GRU(args.prot_1d_out,args.prot_1d_out, num_layers=1, bidirectional=True,  batch_first=True) for _ in range(args.prot_1dcnn_num)])
+            self.fc1_xt = nn.Linear(args.prot_hidden*args.prot_1d_out, args.hidden_size)
+            self.fc_mg = nn.Linear(2048, args.hidden_size)
+            self.fc_residual_connection = nn.Linear(args.prot_hidden,args.prot_1d_out)
+            self.register_buffer('scale', torch.sqrt(torch.FloatTensor([args.alpha])))
+            self.norm = nn.LayerNorm(args.prot_1d_out)
+
         self.relu = nn.ReLU()
-        self.norm = nn.LayerNorm(args.prot_1d_out)
         self.do = nn.Dropout(args.dropout)
 
         self.CAB = CAB(args)
@@ -59,6 +69,8 @@ class InteractionModel(nn.Module):
         self.create_ffn(args)
 
         initialize_weights(self)
+        if self.protein_encoder == 'esm2':
+            self.esm2_adapter[0].reset_parameters()
 
     def create_encoder(self, args: TrainArgs) -> None:
         """
@@ -189,7 +201,8 @@ class InteractionModel(nn.Module):
                 features_batch: List[np.ndarray] = None,
                 atom_descriptors_batch: List[np.ndarray] = None,
                 atom_features_batch: List[np.ndarray] = None,
-                bond_features_batch: List[np.ndarray] = None) -> torch.FloatTensor:
+                bond_features_batch: List[np.ndarray] = None,
+                prot_mask: torch.Tensor = None) -> torch.FloatTensor:
         """
         Runs the :class:`InteractionNet` on input.
 
@@ -213,27 +226,36 @@ class InteractionModel(nn.Module):
                                        atom_features_batch, bond_features_batch))
 
         #protein feature extraction
-        sequence = sequence_tensor.to(next(self.parameters()).device)
-        embedded_xt = self.embedding_xt(sequence)
-        input_nn = self.conv_in(embedded_xt)
+        if self.protein_encoder == 'esm2':
+            emb = sequence_tensor.to(next(self.parameters()).device).float()
+            x = self.do(self.esm2_adapter(emb))
+            if prot_mask is not None:
+                m = prot_mask.to(x.device).unsqueeze(-1).float()
+                protein_tensor = (x * m).sum(dim=1) / m.sum(dim=1).clamp(min=1.0)
+            else:
+                protein_tensor = x.mean(dim=1)
+        else:
+            sequence = sequence_tensor.to(next(self.parameters()).device)
+            embedded_xt = self.embedding_xt(sequence)
+            input_nn = self.conv_in(embedded_xt)
 
-        conv_input = input_nn.permute(0, 2, 1)
+            conv_input = input_nn.permute(0, 2, 1)
 
-        for i, conv in enumerate(self.convs):
+            for i, conv in enumerate(self.convs):
 
-            conved = self.norm(conv(conv_input))
+                conved = self.norm(conv(conv_input))
 
-            conved = F.glu(conved, dim=1)
+                conved = F.glu(conved, dim=1)
 
-            conved = conved + self.scale*conv_input
+                conved = conved + self.scale*conv_input
 
-            conv_input = conved
+                conv_input = conved
 
-        out_conv = self.relu(conved)
-        # Flatten protein
-        protein_tensor = out_conv.view(out_conv.size(0),out_conv.size(1)*out_conv.size(2))
-        # 1D Protein feature
-        protein_tensor = self.do(self.relu(self.fc1_xt(self.normalization(protein_tensor))))
+            out_conv = self.relu(conved)
+            # Flatten protein
+            protein_tensor = out_conv.view(out_conv.size(0),out_conv.size(1)*out_conv.size(2))
+            # 1D Protein feature
+            protein_tensor = self.do(self.relu(self.fc1_xt(self.normalization(protein_tensor))))
         # 1D Morgan feature
         add_feature = self.do(self.relu(self.fc_mg(add_feature.to(next(self.parameters()).device))))
         # Cross attention blocks
