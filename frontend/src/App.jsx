@@ -600,82 +600,138 @@ export default function App() {
         )}
 
         {activeTab === "about" && (
-          <section className="tab-panel" aria-labelledby="about-heading">
+          <div className="tab-panel">
             <header className="page-header">
               <p className="eyebrow">DOCUMENTATION</p>
               <h2 id="about-heading" className="page-title">
                 About {APP_NAME}
               </h2>
               <p className="section-lead">
-                Model architecture, benchmark attribution, and offline extension study.
+                Model architecture, benchmark attribution, and offline protein-encoder extension study.
               </p>
             </header>
 
-            <div className="about-grid">
-              <article className="about-card">
-                <h3>Overview</h3>
-                <p>
-                  {APP_NAME} takes a compound SMILES string and a protein amino-acid sequence and predicts their binding affinity. It supports the Davis, KIBA, and Metz kinase benchmarks, returning predictions on each dataset&apos;s native affinity scale.
-                </p>
-              </article>
-
-              <article className="about-card">
-                <h3>Team</h3>
-                <p>Team G1497, KMCE.</p>
-              </article>
-
-              <article className="about-card about-card-full">
-                <h3>How it works</h3>
-                <p>
-                  Compounds are encoded using both Extended-Connectivity Fingerprints (ECFP) and a Directed Message Passing Neural Network (D-MPNN) over the molecular graph. Protein sequences are encoded with a 1D Convolutional Neural Network (1D-CNN), and drug-target interactions are modeled via nested cross-attention before predicting the scalar affinity.
-                </p>
-                <ArchitectureDiagram />
-              </article>
-
-              <article className="about-card about-card-attribution">
-                <h3>Model attribution</h3>
-                <p>
-                  This application serves reproduced checkpoints of the Perceiver CPI model, originally proposed by Ngoc-Quang Nguyen, Gwanghoon Jang, Hajung Kim, and Jaewoo Kang (Bioinformatics, 2022).
-                </p>
-                {(ORIGINAL_REPO_URL || ORIGINAL_PAPER_URL) && (
-                  <div className="about-links">
-                    {ORIGINAL_REPO_URL && (
-                      <a
-                        className="about-link"
-                        href={ORIGINAL_REPO_URL}
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        Original Repository
-                      </a>
-                    )}
-                    {ORIGINAL_PAPER_URL && (
-                      <a
-                        className="about-link"
-                        href={ORIGINAL_PAPER_URL}
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        Original Paper
-                      </a>
-                    )}
+            <section className="predict-section" aria-labelledby="about-overview-heading">
+              <div className="section-heading-row">
+                <h3 id="about-overview-heading" className="section-heading">
+                  <span className="section-num">01 —</span> Project overview
+                </h3>
+              </div>
+              <div className="about-two-col">
+                <div className="about-surface">
+                  <h4>Objective &amp; motivation</h4>
+                  <p>
+                    {APP_NAME} takes a compound SMILES string and a protein amino-acid sequence and predicts their binding affinity. It supports the Davis, KIBA, and Metz kinase benchmarks, returning predictions on each dataset&apos;s native affinity scale.
+                  </p>
+                </div>
+                <div className="about-surface">
+                  <h4>Team &amp; stack</h4>
+                  <p className="team-line">Team G1497, KMCE.</p>
+                  <div className="stack-list">
+                    <span className="stack-tag">React + Vite</span>
+                    <span className="stack-tag">FastAPI</span>
+                    <span className="stack-tag">PyTorch CPU</span>
+                    <span className="stack-tag">D-MPNN + ECFP + 1D-CNN</span>
                   </div>
-                )}
-              </article>
+                </div>
+              </div>
+            </section>
 
-              <article className="about-card">
-                <h3>Extension study (ESM-2 offline)</h3>
+            <section className="predict-section" aria-labelledby="about-arch-heading">
+              <div className="section-heading-row">
+                <h3 id="about-arch-heading" className="section-heading">
+                  <span className="section-num">02 —</span> Model architecture
+                </h3>
+              </div>
+              <div className="about-surface">
                 <p>
-                  A frozen ESM-2 (35M) protein encoder with mean pooling and a linear/LayerNorm adapter was evaluated offline on Davis novel-pair fold 0 (see Results); it is not deployed in this live app.
+                  Compounds are encoded using Extended-Connectivity Fingerprints (ECFP) and a Directed Message Passing Neural Network (D-MPNN), followed by compound cross-attention and self-attention. Protein sequences are encoded with a 1D-CNN, and both pathways meet in compound–protein cross-attention and an MLP head to predict scalar binding affinity.
                 </p>
+                <ArchitectureDiagram variant="baseline" />
+              </div>
+            </section>
+
+            <section className="predict-section" aria-labelledby="about-esm2-heading">
+              <div className="section-heading-row">
+                <h3 id="about-esm2-heading" className="section-heading">
+                  <span className="section-num">03 —</span> Original Perceiver CPI vs. ESM-2 extension
+                </h3>
+              </div>
+              <div className="about-two-col">
+                <div className="about-surface">
+                  <span className="status-tag status-live">Live Baseline</span>
+                  <h4>Original Perceiver CPI</h4>
+                  <p className="pipeline-formula">
+                    ECFP + D-MPNN + 1D-CNN + Nested Cross-Attention + MLP
+                  </p>
+                  <p>
+                    Serves the reproduced single-fold checkpoints across Davis, KIBA, and Metz in this live application.
+                  </p>
+                </div>
+                <div className="about-surface about-surface-ext">
+                  <span className="status-tag status-offline">Offline Extension</span>
+                  <h4>BindScope ESM-2 extension</h4>
+                  <p className="pipeline-formula">
+                    ECFP + D-MPNN + ESM-2 (35M) + Nested Cross-Attention + MLP
+                  </p>
+                  <p>
+                    Replaces the CNN protein encoder with frozen ESM-2 protein language model representations (mean-pooled + adapter). Evaluated offline on Davis fold 0; not part of the original paper and not deployed live.
+                  </p>
+                </div>
+              </div>
+              <div className="about-surface" style={{ marginTop: "var(--sp-4)" }}>
                 <ArchitectureDiagram variant="esm2" />
-                <h3 style={{ marginTop: "var(--sp-4)" }}>Possible future work</h3>
-                <p>
-                  Pretrained compound encoders (such as a ChemBERTa-style model), additional random seeds, other datasets, and alternative pooling strategies.
-                </p>
-              </article>
-            </div>
-          </section>
+              </div>
+            </section>
+
+            <section className="predict-section" aria-labelledby="about-attr-heading">
+              <div className="section-heading-row">
+                <h3 id="about-attr-heading" className="section-heading">
+                  <span className="section-num">04 —</span> Attribution &amp; future work
+                </h3>
+              </div>
+              <div className="about-two-col">
+                <div className="about-surface">
+                  <h4>Model attribution</h4>
+                  <p>
+                    This application serves reproduced checkpoints of the Perceiver CPI model, originally proposed by Ngoc-Quang Nguyen, Gwanghoon Jang, Hajung Kim, and Jaewoo Kang (Bioinformatics, 2022). Our ESM-2 ablation is an independent extension evaluated offline.
+                  </p>
+                  {(ORIGINAL_REPO_URL || ORIGINAL_PAPER_URL) && (
+                    <div className="about-links">
+                      {ORIGINAL_REPO_URL && (
+                        <a
+                          className="about-link"
+                          href={ORIGINAL_REPO_URL}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          Original Repository
+                        </a>
+                      )}
+                      {ORIGINAL_PAPER_URL && (
+                        <a
+                          className="about-link"
+                          href={ORIGINAL_PAPER_URL}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          Original Paper
+                        </a>
+                      )}
+                    </div>
+                  )}
+                </div>
+
+                <div className="about-surface">
+                  <span className="status-tag status-planned">Planned · Not implemented</span>
+                  <h4>Possible future work</h4>
+                  <p>
+                    Exploring a pretrained compound encoder (such as a ChemBERTa-style model), multi-seed training runs, additional benchmark datasets, and alternative protein pooling strategies beyond mean pooling.
+                  </p>
+                </div>
+              </div>
+            </section>
+          </div>
         )}
       </main>
 
