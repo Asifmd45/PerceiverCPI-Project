@@ -10,6 +10,12 @@
 
 ## Architecture
 
+### End-to-End Web System Architecture
+
+![BindScope End-to-End Web System Architecture](docs/diagrams/bindscope_system_architecture.jpg)
+
+### Model Pipeline (1D-CNN Baseline)
+
 ![BindScope Live Architecture (1D-CNN Baseline)](docs/diagrams/bindscope_baseline_architecture.jpg)
 
 BindScope serves reproduced checkpoints of the **Perceiver CPI** architecture (Nguyen et al., *Bioinformatics* 2022), which combines Extended-Connectivity Fingerprints (ECFP) and a Directed Message Passing Neural Network (D-MPNN) with a 1D-CNN protein encoder and nested cross-attention.
