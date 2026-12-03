@@ -12,6 +12,8 @@
 
 ![BindScope Live Architecture (1D-CNN Baseline)](docs/diagrams/bindscope_baseline_architecture.jpg)
 
+BindScope serves reproduced checkpoints of the **Perceiver CPI** architecture (Nguyen et al., *Bioinformatics* 2022), which combines Extended-Connectivity Fingerprints (ECFP) and a Directed Message Passing Neural Network (D-MPNN) with a 1D-CNN protein encoder and nested cross-attention.
+
 ---
 
 ## What It Does
@@ -26,21 +28,6 @@ BindScope takes a compound **SMILES** string and a protein **amino-acid sequence
 - **Staged Inference Pipeline**: Live 5-stage progress trace (`Validate input` → `Encode compound` → `Encode protein` → `Cross-attention` → `Affinity readout`), elapsed timer, and `Cancel` support.
 - **Scale Interpretation**: Plain-language affinity tier (`Non-binder / Negligible`, `Weak`, `Moderate`, `Strong`) based on the selected dataset's scale.
 - **Light / System / Dark Themes**: WCAG AA contrast-audited palette (`frontend/scripts/contrast-audit.mjs`).
-
----
-
-## Architecture
-
-```mermaid
-flowchart LR
-  S["Compound SMILES"] --> C["ECFP + D-MPNN"]
-  P["Protein Sequence"] --> E["1D-CNN Encoder"]
-  C --> X["Nested Cross-Attention"]
-  E --> X
-  X --> Y["Predicted Affinity"]
-```
-
-BindScope serves reproduced checkpoints of the **Perceiver CPI** architecture (Nguyen et al., *Bioinformatics* 2022), which combines Extended-Connectivity Fingerprints (ECFP) and a Directed Message Passing Neural Network (D-MPNN) with a 1D-CNN protein encoder and nested cross-attention.
 
 ---
 
