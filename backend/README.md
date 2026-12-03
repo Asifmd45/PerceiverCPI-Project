@@ -1,15 +1,6 @@
----
-title: PerceiverCPI API
-emoji: 🧬
-colorFrom: blue
-colorTo: indigo
-sdk: docker
-app_port: 7860
----
+# BindScope FastAPI Backend
 
-# PerceiverCPI FastAPI Backend
-
-Serves the PerceiverCPI baseline checkpoints (Davis, KIBA, Metz) for compound-protein interaction prediction.
+Serves the BindScope baseline checkpoints (Davis, KIBA, Metz) for compound-protein interaction prediction.
 
 ## Endpoints
 

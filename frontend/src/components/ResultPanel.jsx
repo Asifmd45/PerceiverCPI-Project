@@ -70,7 +70,10 @@ export function ResultPanel({
               {(animatedPrediction ?? result.prediction).toFixed(2)}
             </span>
             <span className="result-meta">
-              {DATASETS[result.dataset]?.label || result.dataset} · {result.version}
+              {DATASETS[result.dataset]?.label || result.dataset} ·{" "}
+              {result.version === "baseline"
+                ? "Baseline · 1D-CNN protein encoder"
+                : result.version}
             </span>
           </div>
 

@@ -325,7 +325,7 @@ export default function App() {
                           >
                             {availableVersions.map((v) => (
                               <option key={v} value={v}>
-                                {v}
+                                {v === "baseline" ? "Baseline · 1D-CNN protein encoder" : v}
                               </option>
                             ))}
                           </select>
@@ -531,6 +531,39 @@ export default function App() {
                 The KIBA baseline MSE (0.887) is worse than always predicting the training mean.
               </li>
             </ul>
+
+            <h3 className="table-heading" style={{ marginTop: "var(--sp-6)" }}>
+              Extension: frozen ESM-2 (35M) protein encoder, Davis novel-pair fold 0, single seed
+            </h3>
+            <div className="table-wrap">
+              <table className="results-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Model</th>
+                    <th scope="col">MSE (lower better)</th>
+                    <th scope="col">CI (higher better)</th>
+                    <th scope="col">Spearman (higher better)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Baseline · 1D-CNN protein encoder</td>
+                    <td>0.437</td>
+                    <td>0.612</td>
+                    <td>0.172</td>
+                  </tr>
+                  <tr>
+                    <td>ESM-2 (35M, mean-pooled)</td>
+                    <td>0.498</td>
+                    <td>0.641</td>
+                    <td>0.216</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p className="scale-disclaimer" style={{ marginTop: "var(--sp-3)" }}>
+              two-way cluster bootstrap, ESM-2 minus baseline: MSE +0.061 [-0.020, +0.173], CI +0.029 [-0.053, +0.163]: no reliable difference at this budget. Evaluated offline; not deployed in this app.
+            </p>
             </section>
           </div>
         )}
@@ -543,7 +576,7 @@ export default function App() {
                 About {APP_NAME}
               </h2>
               <p className="section-lead">
-                Model architecture, benchmark attribution, and planned encoder extensions.
+                Model architecture, benchmark attribution, and offline extension study.
               </p>
             </header>
 
@@ -600,19 +633,14 @@ export default function App() {
               </article>
 
               <article className="about-card">
-                <h3>Roadmap</h3>
-                <ol className="roadmap-timeline">
-                  <li className="roadmap-item">
-                    <span className="roadmap-pill">Planned</span>
-                    <span className="roadmap-title">ESM-2 protein encoder</span>
-                    <p className="roadmap-desc">NOT implemented in this app.</p>
-                  </li>
-                  <li className="roadmap-item">
-                    <span className="roadmap-pill">Planned</span>
-                    <span className="roadmap-title">Pretrained compound encoder</span>
-                    <p className="roadmap-desc">NOT implemented in this app.</p>
-                  </li>
-                </ol>
+                <h3>Extension study</h3>
+                <p>
+                  A frozen ESM-2 (35M) protein encoder was evaluated offline on Davis novel-pair fold 0 (see Results); it is not deployed in this live app.
+                </p>
+                <h3 style={{ marginTop: "var(--sp-4)" }}>Possible future work</h3>
+                <p>
+                  Pretrained compound encoders (such as a ChemBERTa-style model), additional random seeds, other datasets, and alternative pooling strategies.
+                </p>
               </article>
             </div>
           </section>

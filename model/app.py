@@ -3,7 +3,7 @@ from rdkit import RDLogger
 RDLogger.DisableLog('rdApp.*')
 
 """
-Streamlit inference app for Perceiver CPI (Davis Novel Pair).
+Streamlit inference app for BindScope (Davis, KIBA, Metz).
 Loads the trained checkpoint and runs REAL model inference.
 """
 
@@ -202,7 +202,7 @@ def render_prediction_captions(dataset_key: str, dataset_label: str, version: st
 
 def main():
     st.set_page_config(
-        page_title="Perceiver CPI - Binding Affinity Predictor",
+        page_title="BindScope — Binding Affinity Predictor",
         page_icon="🔬",
         layout="wide",
     )
@@ -237,7 +237,7 @@ def main():
                 f"- Paper: `{bm['paper']}`"
             )
 
-    st.title("🔬 Perceiver CPI — Binding Affinity Predictor")
+    st.title("🔬 BindScope — Binding Affinity Predictor")
     st.caption(f"{dataset_label} Novel Pair ({selected_version}) · D-MPNN + ECFP + 1D-CNN + Cross-Attention")
 
     model, scaler, tokenizer, device = load_model_and_scalers(checkpoint_path)
@@ -284,7 +284,7 @@ def main():
                         st.success("Inference complete!")
                         st.metric(label="Predicted Binding Affinity", value=f"{pred_val:.4f}")
                         render_prediction_captions(selected_dataset, dataset_label, selected_version, rel_ckpt_path)
-                        st.info("Real prediction from trained Perceiver CPI checkpoint — not a mock or random value.")
+                        st.info("Real prediction from trained BindScope checkpoint — not a mock or random value.")
                     except Exception as e:
                         st.error(f"Inference failed: {e}")
                         st.exception(e)
@@ -336,7 +336,7 @@ def main():
 
     st.divider()
     st.caption(
-        f"Perceiver CPI · {dataset_label} Novel Pair ({selected_version}) · "
+        f"BindScope · {dataset_label} Novel Pair ({selected_version}) · "
         f"Checkpoint: {rel_ckpt_path} · Device: {device}"
     )
 
