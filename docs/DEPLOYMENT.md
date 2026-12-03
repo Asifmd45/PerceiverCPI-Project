@@ -8,7 +8,7 @@ BindScope is split into three services:
 ---
 
 ## 1. Hugging Face Model Repository
-- **Repo ID**: `TODO: update after rename` (currently `asif45/perceivercpi-checkpoints`)
+- **Repo ID**: `asif45/bindscope-checkpoints`
 - **Structure**:
   ```text
   davis/model.pt
@@ -39,4 +39,4 @@ BindScope is split into three services:
 - **Root directory**: `frontend`
 - **Build command**: `npm run build` (`vite build`, outputs to `frontend/dist`)
 - **Environment variable**:
-  - `VITE_API_URL`: Base URL of the Render FastAPI service (`TODO: update after rename`)
+  - `VITE_API_URL`: `https://perceivercpi-api.onrender.com`

@@ -27,7 +27,7 @@ from chemprop.features import set_explicit_h, set_reaction  # noqa: E402  # pyri
 from chemprop.utils import load_checkpoint, load_scalers  # noqa: E402  # pyright: ignore[reportMissingImports]
 
 MODELS_JSON_PATH = os.path.join(BACKEND_DIR, "models.json")
-HF_MODEL_REPO = os.environ.get("HF_MODEL_REPO", "asif45/perceivercpi-checkpoints")
+HF_MODEL_REPO = os.environ.get("HF_MODEL_REPO", "asif45/bindscope-checkpoints")
 HF_CACHE_DIR = os.environ.get("HF_CACHE_DIR", os.path.join(BACKEND_DIR, ".hf_cache"))
 LOCAL_CHECKPOINT_ROOT = os.environ.get("LOCAL_CHECKPOINT_ROOT", "").strip()
 

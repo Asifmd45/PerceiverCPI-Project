@@ -11,6 +11,6 @@ Serves the BindScope baseline checkpoints (Davis, KIBA, Metz) for compound-prote
 
 ## Environment Variables
 
-- `HF_MODEL_REPO` (default: `asif45/perceivercpi-checkpoints`)
+- `HF_MODEL_REPO` (default: `asif45/bindscope-checkpoints`)
 - `LOCAL_CHECKPOINT_ROOT` (optional local directory containing `<dataset>/model.pt`)
 - `ALLOWED_ORIGINS` (comma-separated CORS origins, default `*`)

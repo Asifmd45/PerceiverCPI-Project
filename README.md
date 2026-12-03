@@ -2,9 +2,9 @@
 
 **Interactive compound–protein binding affinity prediction across Davis, KIBA, and Metz kinase benchmarks.**
 
-- **Web App:** `TODO: add final Vercel URL after rename`
-- **API Base URL:** `TODO: add final Render URL after rename`
-- **Interactive API Docs:** `TODO: add final Render /docs URL after rename`
+- **Web App:** <https://bindscope.vercel.app>
+- **API Base URL:** <https://perceivercpi-api.onrender.com>
+- **Interactive API Docs:** <https://perceivercpi-api.onrender.com/docs>
 
 ---
 
@@ -167,4 +167,4 @@ cd model
 ## Team & Author
 
 - **Team:** Team G1497, KMCE
-- **Author:** Md Asif (`TODO: add GitHub/contact link if desired`)
+- **Author:** [Md Asif](https://github.com/Asifmd45)
