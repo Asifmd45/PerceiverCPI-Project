@@ -1,0 +1,299 @@
+Command line
+python train.py --data_path ./data/davis_novel_pair/novel_pair_0_train.csv --separate_val_path ./data/davis_novel_pair/novel_pair_0_val.csv --separate_test_path ./data/davis_novel_pair/novel_pair_0_test.csv --metric mse --dataset_type regression --save_dir /content/drive/MyDrive/perceivercpi/davis_np_fold0_esm2 --target_columns label --epochs 50 --ensemble_size 1 --num_folds 1 --batch_size 50 --aggregation mean --dropout 0.1 --save_preds --protein_encoder esm2 --esm2_model esm2_t12_35M_UR50D --max_protein_len 500
+Args
+{'activation': 'ReLU',
+ 'aggregation': 'mean',
+ 'aggregation_norm': 100,
+ 'alpha': 0.5,
+ 'atom_descriptor_scaling': True,
+ 'atom_descriptors': None,
+ 'atom_descriptors_path': None,
+ 'atom_descriptors_size': 0,
+ 'atom_features_size': 0,
+ 'atom_messages': False,
+ 'batch_size': 50,
+ 'beta': 5,
+ 'bias': False,
+ 'bond_feature_scaling': True,
+ 'bond_features_path': None,
+ 'bond_features_size': 0,
+ 'cache_cutoff': 10000,
+ 'checkpoint_dir': None,
+ 'checkpoint_frzn': None,
+ 'checkpoint_path': None,
+ 'checkpoint_paths': None,
+ 'class_balance': False,
+ 'config_path': None,
+ 'crossval_index_dir': None,
+ 'crossval_index_file': None,
+ 'crossval_index_sets': None,
+ 'cuda': True,
+ 'data_path': './data/davis_novel_pair/novel_pair_0_train.csv',
+ 'data_weights_path': None,
+ 'dataset_type': 'regression',
+ 'depth': 3,
+ 'device': device(type='cuda'),
+ 'dropout': 0.1,
+ 'empty_cache': False,
+ 'ensemble_size': 1,
+ 'epochs': 50,
+ 'esm2_cache_dir': 'esm2_cache',
+ 'esm2_dim': None,
+ 'esm2_model': 'esm2_t12_35M_UR50D',
+ 'explicit_h': False,
+ 'extra_metrics': [],
+ 'features_generator': None,
+ 'features_only': False,
+ 'features_path': None,
+ 'features_scaling': True,
+ 'features_size': None,
+ 'ffn_hidden_size': 300,
+ 'ffn_num_layers': 2,
+ 'final_lr': 0.0001,
+ 'folds_file': None,
+ 'freeze_first_only': False,
+ 'frzn_ffn_layers': 0,
+ 'gpu': None,
+ 'grad_clip': None,
+ 'hidden_size': 300,
+ 'ignore_columns': None,
+ 'init_lr': 0.0001,
+ 'kernel_size': 7,
+ 'lamp_lr': 0.0025,
+ 'log_frequency': 10,
+ 'max_data_size': None,
+ 'max_lr': 0.001,
+ 'max_protein_len': 500,
+ 'metric': 'mse',
+ 'metrics': ['mse'],
+ 'minimize_score': True,
+ 'mpn_shared': False,
+ 'multiclass_num_classes': 3,
+ 'no_atom_descriptor_scaling': False,
+ 'no_bond_features_scaling': False,
+ 'no_cache_mol': False,
+ 'no_cuda': False,
+ 'no_features_scaling': False,
+ 'num_folds': 1,
+ 'num_lrs': 1,
+ 'num_tasks': 1,
+ 'num_workers': 8,
+ 'number_of_molecules': 1,
+ 'overwrite_default_atom_features': False,
+ 'overwrite_default_bond_features': False,
+ 'prot_1d_out': 64,
+ 'prot_1dcnn_num': 3,
+ 'prot_hidden': 128,
+ 'protein_encoder': 'esm2',
+ 'pytorch_seed': 0,
+ 'quiet': False,
+ 'reaction': False,
+ 'reaction_mode': 'reac_diff',
+ 'resume_experiment': False,
+ 'save_dir': '/content/drive/MyDrive/perceivercpi/davis_np_fold0_esm2',
+ 'save_preds': True,
+ 'save_smiles_splits': False,
+ 'seed': 0,
+ 'separate_test_atom_descriptors_path': None,
+ 'separate_test_bond_features_path': None,
+ 'separate_test_features_path': None,
+ 'separate_test_path': './data/davis_novel_pair/novel_pair_0_test.csv',
+ 'separate_val_atom_descriptors_path': None,
+ 'separate_val_bond_features_path': None,
+ 'separate_val_features_path': None,
+ 'separate_val_path': './data/davis_novel_pair/novel_pair_0_val.csv',
+ 'sequence_length': 500,
+ 'show_individual_scores': False,
+ 'smiles_columns': ['smiles'],
+ 'split_sizes': (0.8, 0.1, 0.1),
+ 'split_type': 'random',
+ 'target_columns': ['label'],
+ 'target_weights': None,
+ 'task_names': ['label'],
+ 'tau': (0.0, 5.0),
+ 'test': False,
+ 'test_fold_index': None,
+ 'train_data_size': None,
+ 'undirected': False,
+ 'use_input_features': False,
+ 'val_fold_index': None,
+ 'vocab_size': 31,
+ 'warmup_epochs': 2.0}
+Loading data
+Number of tasks = 1
+Fold 0
+Splitting data with seed 0
+Total size = 15,552 | train size = 15,552 | val size = 3,888 | test size = 1,148
+Fitting scaler
+Building model 0
+InteractionModel(
+  (esm2_adapter): Sequential(
+    (0): LayerNorm((480,), eps=1e-05, elementwise_affine=True, bias=True)
+    (1): Linear(in_features=480, out_features=300, bias=True)
+  )
+  (fc_mg): Linear(in_features=2048, out_features=300, bias=True)
+  (relu): ReLU()
+  (do): Dropout(p=0.1, inplace=False)
+  (CAB): CrossAttentionBlock(
+    (att): AttentionBlock(
+      (f_q): Linear(in_features=300, out_features=300, bias=True)
+      (f_k): Linear(in_features=300, out_features=300, bias=True)
+      (f_v): Linear(in_features=300, out_features=300, bias=True)
+      (fc): Linear(in_features=300, out_features=300, bias=True)
+      (do): Dropout(p=0.1, inplace=False)
+    )
+  )
+  (encoder): MPN(
+    (encoder): ModuleList(
+      (0): MPNEncoder(
+        (dropout_layer): Dropout(p=0.1, inplace=False)
+        (act_func): ReLU()
+        (W_i): Linear(in_features=147, out_features=300, bias=False)
+        (W_h): Linear(in_features=300, out_features=300, bias=False)
+        (W_o): Linear(in_features=433, out_features=300, bias=True)
+      )
+    )
+  )
+  (ffn): Sequential(
+    (0): Dropout(p=0.1, inplace=False)
+    (1): Linear(in_features=300, out_features=300, bias=True)
+    (2): ReLU()
+    (3): Dropout(p=0.1, inplace=False)
+    (4): Linear(in_features=300, out_features=1, bias=True)
+  )
+)
+Number of parameters = 1,476,361
+Moving model to cuda
+Epoch 0
+Validation mse = 0.832534
+Epoch 1
+Validation mse = 0.918444
+Epoch 2
+Validation mse = 0.737968
+Epoch 3
+Validation mse = 0.663087
+Epoch 4
+Validation mse = 0.626493
+Epoch 5
+Validation mse = 0.719979
+Epoch 6
+Validation mse = 0.617893
+Epoch 7
+Validation mse = 0.868177
+Epoch 8
+Validation mse = 0.670071
+Epoch 9
+Validation mse = 0.641914
+Epoch 10
+Validation mse = 0.614857
+Epoch 11
+Validation mse = 0.571230
+Epoch 12
+Validation mse = 0.576700
+Epoch 13
+Validation mse = 1.014171
+Epoch 14
+Validation mse = 0.640746
+Epoch 15
+Validation mse = 0.706058
+Epoch 16
+Validation mse = 0.573508
+Epoch 17
+Validation mse = 0.585312
+Epoch 18
+Validation mse = 0.634760
+Epoch 19
+Validation mse = 0.586308
+Epoch 20
+Validation mse = 0.621624
+Epoch 21
+Validation mse = 0.662435
+Epoch 22
+Validation mse = 0.660310
+Epoch 23
+Validation mse = 0.644325
+Epoch 24
+Validation mse = 0.602378
+Epoch 25
+Validation mse = 0.698924
+Epoch 26
+Validation mse = 0.707378
+Epoch 27
+Validation mse = 0.548885
+Epoch 28
+Validation mse = 0.534845
+Epoch 29
+Validation mse = 0.586303
+Epoch 30
+Validation mse = 0.592911
+Epoch 31
+Validation mse = 0.548025
+Epoch 32
+Validation mse = 0.621978
+Epoch 33
+Validation mse = 0.541310
+Epoch 34
+Validation mse = 0.725442
+Epoch 35
+Validation mse = 0.537579
+Epoch 36
+Validation mse = 0.605768
+Epoch 37
+Validation mse = 0.562285
+Epoch 38
+Validation mse = 0.524437
+Epoch 39
+Validation mse = 0.512547
+Epoch 40
+Validation mse = 0.513500
+Epoch 41
+Validation mse = 0.639565
+Epoch 42
+Validation mse = 0.561809
+Epoch 43
+Validation mse = 0.684421
+Epoch 44
+Validation mse = 0.655839
+Epoch 45
+Validation mse = 0.485675
+Epoch 46
+Validation mse = 0.573031
+Epoch 47
+Validation mse = 0.536844
+Epoch 48
+Validation mse = 0.682491
+Epoch 49
+Validation mse = 0.605924
+Model 0 best validation mse = 0.485675 on epoch 45
+Loading pretrained parameter "esm2_adapter.0.weight".
+Loading pretrained parameter "esm2_adapter.0.bias".
+Loading pretrained parameter "esm2_adapter.1.weight".
+Loading pretrained parameter "esm2_adapter.1.bias".
+Loading pretrained parameter "fc_mg.weight".
+Loading pretrained parameter "fc_mg.bias".
+Loading pretrained parameter "CAB.att.scale".
+Loading pretrained parameter "CAB.att.f_q.weight".
+Loading pretrained parameter "CAB.att.f_q.bias".
+Loading pretrained parameter "CAB.att.f_k.weight".
+Loading pretrained parameter "CAB.att.f_k.bias".
+Loading pretrained parameter "CAB.att.f_v.weight".
+Loading pretrained parameter "CAB.att.f_v.bias".
+Loading pretrained parameter "CAB.att.fc.weight".
+Loading pretrained parameter "CAB.att.fc.bias".
+Loading pretrained parameter "encoder.encoder.0.cached_zero_vector".
+Loading pretrained parameter "encoder.encoder.0.W_i.weight".
+Loading pretrained parameter "encoder.encoder.0.W_h.weight".
+Loading pretrained parameter "encoder.encoder.0.W_o.weight".
+Loading pretrained parameter "encoder.encoder.0.W_o.bias".
+Loading pretrained parameter "ffn.1.weight".
+Loading pretrained parameter "ffn.1.bias".
+Loading pretrained parameter "ffn.4.weight".
+Loading pretrained parameter "ffn.4.bias".
+Moving model to cuda
+Model 0 test mse = 0.498231
+Ensemble test mse = 0.498231
+1-fold cross validation
+	Seed 0 ==> test mse = 0.498231
+Overall test mse = 0.498231 +/- 0.000000
+Overall test Cindex = 0.640827 +/- 0.000000 
+Elapsed time = 1:20:29

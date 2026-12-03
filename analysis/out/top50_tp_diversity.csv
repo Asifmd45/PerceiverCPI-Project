@@ -1,0 +1,5 @@
+model,top_k,true_positives_gt_7,distinct_proteins_in_tp,distinct_compounds_in_tp
+ESM-2 (Mean-Pooled),25,5,5,1
+ESM-2 (Mean-Pooled),50,10,7,2
+Baseline (1D-CNN),25,1,1,1
+Baseline (1D-CNN),50,3,3,2
