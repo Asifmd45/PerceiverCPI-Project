@@ -392,14 +392,10 @@ export default function App() {
                                 </span>
                                 <span className="ex-meta-row">
                                   <span>{ex.label_tag.replace(/\s*\([^)]*\)/, "")}</span>
-                                  <span className="ex-measured">{ex.measured.toFixed(2)}</span>
                                 </span>
                               </button>
                             ))}
                           </div>
-                          {showSwitchedExampleNote && (
-                            <p className="example-note">Example measured on Davis</p>
-                          )}
                         </div>
                       )}
                     </div>
@@ -633,10 +629,11 @@ export default function App() {
               </article>
 
               <article className="about-card">
-                <h3>Extension study</h3>
+                <h3>Extension study (ESM-2 offline)</h3>
                 <p>
-                  A frozen ESM-2 (35M) protein encoder was evaluated offline on Davis novel-pair fold 0 (see Results); it is not deployed in this live app.
+                  A frozen ESM-2 (35M) protein encoder with mean pooling and a linear/LayerNorm adapter was evaluated offline on Davis novel-pair fold 0 (see Results); it is not deployed in this live app.
                 </p>
+                <ArchitectureDiagram variant="esm2" />
                 <h3 style={{ marginTop: "var(--sp-4)" }}>Possible future work</h3>
                 <p>
                   Pretrained compound encoders (such as a ChemBERTa-style model), additional random seeds, other datasets, and alternative pooling strategies.

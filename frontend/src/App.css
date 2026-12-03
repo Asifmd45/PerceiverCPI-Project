@@ -274,7 +274,7 @@ body::before {
 /* Main */
 .main-content {
   flex: 1;
-  padding-block: var(--sp-8);
+  padding-block: var(--sp-5);
 }
 
 .tab-panel {
@@ -302,7 +302,7 @@ body::before {
 /* Hero */
 .hero {
   text-align: center;
-  margin-bottom: var(--sp-8);
+  margin-bottom: var(--sp-5);
 }
 
 .eyebrow,
@@ -321,11 +321,11 @@ body::before {
 }
 
 .hero-headline {
-  margin: 0 0 var(--sp-3);
-  font-size: clamp(2rem, 4.5vw, 3.25rem);
+  margin: 0 0 var(--sp-2);
+  font-size: clamp(1.65rem, 3.2vw, 2.35rem);
   font-weight: 800;
   letter-spacing: -0.025em;
-  line-height: 1.1;
+  line-height: 1.12;
   color: var(--text);
 }
 
@@ -532,7 +532,7 @@ body::before {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-card);
-  padding: var(--sp-6);
+  padding: var(--sp-5);
   box-shadow: var(--shadow), var(--inner-highlight);
   position: relative;
 }
@@ -806,11 +806,11 @@ body::before {
 }
 
 .overlay-smiles {
-  min-height: 68px;
+  min-height: 52px;
 }
 
 .overlay-sequence {
-  min-height: 132px;
+  min-height: 96px;
 }
 
 .overlay-pre,

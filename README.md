@@ -71,6 +71,16 @@ We evaluated replacing the 1D-CNN protein encoder with frozen **ESM-2** (`esm2_t
 - **Two-way cluster bootstrap (`82 × 14` grid, ESM-2 minus baseline):** `MSE +0.061 [-0.020, +0.173]`, `CI +0.029 [-0.053, +0.163]` — **no reliable difference** at this single-seed budget.
 - **Not deployed in the live app** (does not beat the baseline and exceeds Render's 512 MB free-tier memory budget). See [docs/ESM2_ABLATION.md](docs/ESM2_ABLATION.md) for full details.
 
+#### Comparison Charts (Davis Novel-Pair Fold 0)
+
+| Predicted vs. Measured | Residual Distribution |
+| :---: | :---: |
+| ![Predicted vs Measured](analysis/out/fig1_pred_vs_measured.png) | ![Residual Histograms](analysis/out/fig2_residual_histograms.png) |
+
+| Per-Protein MSE Difference | Validation MSE Curves |
+| :---: | :---: |
+| ![Per-Protein MSE Difference](analysis/out/fig3_per_protein_mse_diff.png) | ![Validation MSE Curves](analysis/out/fig4_val_mse_curves.png) |
+
 ---
 
 ## Repository Structure

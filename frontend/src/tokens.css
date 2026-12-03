@@ -78,8 +78,8 @@
   --radius-card: 14px;
   --radius-control: 8px;
   --radius-pill: 9999px;
-  --container-max: 1240px;
-  --header-h: 50px;
+  --container-max: 1080px;
+  --header-h: 46px;
 
   /* Motion */
   --transition: 150ms ease;
