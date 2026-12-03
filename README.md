@@ -8,11 +8,9 @@
 
 ---
 
-## Screenshots
+## Architecture
 
-| Predict | Results | About |
-| :---: | :---: | :---: |
-| ![Predict](docs/screenshots/predict.png) | ![Results](docs/screenshots/results.png) | ![About](docs/screenshots/about.png) |
+![BindScope Live Architecture (1D-CNN Baseline)](docs/diagrams/bindscope_baseline_architecture.jpg)
 
 ---
 
@@ -71,6 +69,8 @@ We evaluated replacing the 1D-CNN protein encoder with frozen **ESM-2** (`esm2_t
 - **Two-way cluster bootstrap (`82 × 14` grid, ESM-2 minus baseline):** `MSE +0.061 [-0.020, +0.173]`, `CI +0.029 [-0.053, +0.163]` — **no reliable difference** at this single-seed budget.
 - **Not deployed in the live app** (does not beat the baseline and exceeds Render's 512 MB free-tier memory budget). See [docs/ESM2_ABLATION.md](docs/ESM2_ABLATION.md) for full details.
 
+![BindScope ESM-2 Ablation Architecture](docs/diagrams/bindscope_esm2_ablation.jpg)
+
 #### Comparison Charts (Davis Novel-Pair Fold 0)
 
 | Predicted vs. Measured | Residual Distribution |
@@ -97,6 +97,7 @@ We evaluated replacing the 1D-CNN protein encoder with frozen **ESM-2** (`esm2_t
 │   ├── DEPLOYMENT.md        # Hugging Face, Render, and Vercel deployment guide
 │   ├── ESM2_ABLATION.md     # ESM-2 vs baseline ablation details
 │   ├── REPRODUCE.md         # Training, caching, and guard test commands
+│   ├── diagrams/            # Baseline & ESM-2 architecture diagrams
 │   └── screenshots/         # UI screenshots
 ├── frontend/                # React 19 + Vite UI
 ├── model/                   # Original Perceiver CPI codebase, LICENSE.txt, Streamlit demo, scripts
