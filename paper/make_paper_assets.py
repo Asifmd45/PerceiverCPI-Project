@@ -370,8 +370,8 @@ def make_figures(
     plt.close(fig)
     created.append(p2)
 
-    # F3: Per-protein MSE diff with RET flagged + Label-bin MSE bars (7.16 in double column)
-    fig, (ax_l, ax_r) = plt.subplots(1, 2, figsize=(7.16, 3.15), gridspec_kw={"width_ratios": [1.35, 1.0]})
+    # F3: Per-protein MSE diff with RET flagged + Label-bin MSE bars (3.5 in single column, stacked 2x1)
+    fig, (ax_l, ax_r) = plt.subplots(2, 1, figsize=(3.5, 4.4), gridspec_kw={"height_ratios": [1.05, 1.0]})
     sorted_pp = per_prot.sort_values("mse_diff").reset_index(drop=True)
     is_ret = sorted_pp["protein_name"].isin(RET_VARIANTS)
     bar_colors = []
