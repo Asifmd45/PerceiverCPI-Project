@@ -1,0 +1,17 @@
+\section{Methods}
+\textbf{Shared Perceiver CPI Backbone.} We kept the Perceiver CPI compound pathway, nested cross-attention block (CAB), and feed-forward regression head (FFN) unmodified from the baseline codebase~\cite{nguyen2023perceiver}. Each ligand SMILES string was featurized in two ways: (1) a \BaseEcfpBits-bit Morgan / ECFP fingerprint with radius~\BaseEcfpRadius~\cite{rogers2010ecfp}, projected linearly to \BaseHiddenSize{} dimensions, and (2) a molecular graph processed by a \BaseDmpnnDepth-step D-MPNN~\cite{yang2019chemprop} with hidden size~\BaseHiddenSize{} and mean atom aggregation. Compound cross-attention combined ECFP and D-MPNN features before entering the CAB alongside the protein representation, and a 2-layer FFN predicted scalar $\mathrm{p}K_d$.
+
+\textbf{Baseline 1D-CNN vs.\ Frozen ESM-2 Protein Encoder.} As illustrated in Fig.~\ref{fig:arch}, only the protein branch differed between the two models:
+\begin{itemize}
+  \item \emph{Baseline (1D-CNN)}: Sequences were tokenized with the TAPE UniRep vocabulary (size~\BaseVocabSize)~\cite{rao2019tape}, padded or truncated to \BaseSeqLen{} residues, embedded into \BaseProtHidden{} dimensions, and passed through a 1D-CNN with \BaseProtCnnLayers{} gated linear unit (GLU) convolutional layers (kernel size~\BaseKernelSize, \BaseProtOut{} output channels) and a linear projection to \BaseHiddenSize{} dimensions (\BaseParams{} total model parameters).
+  \item \emph{ESM-2 Ablation}: Per-residue embeddings were precomputed offline from frozen \texttt{esm2\_t12\_35M\_UR50D} (\EsmAdapterDimIn-d)~\cite{lin2023esm2} after truncating sequences to \BaseSeqLen{} residues, stripping special tokens, and storing \texttt{fp16} CPU tensors keyed by sequence SHA-1 hash. During training and inference, cached embeddings were cast to \texttt{fp32}, passed through a trainable adapter (\texttt{LayerNorm(\EsmAdapterDimIn)} $\rightarrow$ \texttt{Linear(\EsmAdapterDimIn, \BaseHiddenSize)} $\rightarrow$ \texttt{Dropout(\BaseDropout)}), and masked-mean-pooled over valid residues (\EsmParams{} total model parameters, \ParamReductionPct\% fewer than baseline).
+\end{itemize}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig0_architecture_ablation.pdf}
+  \caption{Perceiver CPI architecture and protein-encoder ablation. The compound pathway (ECFP + D-MPNN), nested cross-attention block (CAB), and MLP head are identical across runs; only the protein encoder is swapped between the baseline 1D-CNN (\BaseParams{} parameters) and frozen ESM-2 35M with a trainable linear adapter (\EsmParams{} parameters).}
+  \label{fig:arch}
+\end{figure*}
+
+\textbf{Metrics and Clustered Bootstrap.} We evaluated four test metrics: Mean Squared Error (MSE, squared prediction error averaged over pairs; lower is lower error), Harrell's Concordance Index (CI, fraction of concordant pairs ordered correctly; higher is stronger ranking), Spearman rank correlation ($\rho$), and Pearson linear correlation ($r$), plus a constant-training-mean baseline MSE (\ConstMeanMSE{} from training mean~\DavisTrainMean). To quantify test-set sampling uncertainty without ignoring the crossed \DavisTestProteins{} $\times$ \DavisTestCompounds{} grid structure, we ran a two-way cluster bootstrap~\cite{cameron2011multiway} with \BootResamples{} resamples (fixed seed~\BootSeed), independently resampling \DavisTestProteins{} proteins and \DavisTestCompounds{} compounds with replacement, alongside protein-only, compound-only, and naive pair-level bootstraps for comparison.

@@ -1,0 +1,11 @@
+\section{Discussion and Limitations}
+Our findings align with prior analyses showing that richer protein representations yield limited gains on kinase benchmarks when ligand structure and label skew dominate~\cite{gorantla2024proteins}. In Davis fold~0, \BinFloorPct\% of test pairs lie at the $\mathrm{p}K_d = 5.0$ floor, so conservative predictions near the training mean (\DavisTrainMean) are rewarded by MSE even when ranking resolution suffers~\cite{wu2025daviscomplete}.
+
+Several limitations restrict the generality of this study:
+\begin{enumerate}
+  \item \textbf{Single Fold, Single Seed, and Small Compound Sample.} Both models were trained on fold~0 with a single random seed (\BaseSeed), so training-seed variance is unmeasured. Moreover, although the Davis fold~0 test set contains \DavisTestN{} pairs, it spans only \DavisTestCompounds{} unique compounds (crossed with \DavisTestProteins{} proteins), which drives the wide two-way cluster bootstrap intervals.
+  \item \textbf{Reduced Compute Budget and Epoch Mismatch.} Runs used single models rather than 5-fold, 3-model ensembles trained for \PaperEpochs{} epochs~\cite{nguyen2023perceiver}, and the baseline log recorded \BaseEpochsLogged{} epochs versus \EsmEpochsLogged{} for ESM-2.
+  \item \textbf{Censoring Floor and Kinase-Only Scope.} Davis contains only protein kinases with heavy $\mathrm{p}K_d = 5.0$ right-censoring; conclusions do not extend to non-kinase families or uncensored affinity assays.
+  \item \textbf{Small Frozen pLM and Mean Pooling.} We tested only the 35M-parameter \texttt{esm2\_t12\_35M\_UR50D} model with \texttt{fp16} cached embeddings truncated at \BaseSeqLen{} residues and masked mean pooling, which discards residue-level pocket localization.
+  \item \textbf{Unverified Baseline Runtime and GPU Hardware.} Because the baseline log ended at Epoch~47 without an elapsed-time summary and logs record only \texttt{cuda}, we make no training-speed comparison.
+\end{enumerate}

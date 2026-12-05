@@ -1,0 +1,15 @@
+\begin{table}[t]
+\centering
+\caption{Single-fold Perceiver CPI baseline reproduction versus original paper (5-fold, 3-model ensemble, 150 epochs).}
+\label{tab:reproduction}
+\begin{tabular}{lrrrr}
+\toprule
+Setting & Ours MSE $\downarrow$ & Paper MSE $\downarrow$ & Ours CI $\uparrow$ & Paper CI $\uparrow$ \\
+\midrule
+Davis & 0.437 & 0.463 & 0.612 & 0.638 \\
+KIBA & 0.887 & 0.522 & 0.625 & 0.638 \\
+Metz & 0.788 & 0.658 & 0.668 & 0.675 \\
+Davis $\rightarrow$ PDBbind & 4.623 & 4.612 & 0.477 & 0.532 \\
+\bottomrule
+\end{tabular}
+\end{table}

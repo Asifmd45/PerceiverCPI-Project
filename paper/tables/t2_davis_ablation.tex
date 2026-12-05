@@ -1,0 +1,15 @@
+\begin{table*}[t]
+\centering
+\caption{Davis novel-pair fold 0 ablation ($n=1{,}148$; $82\times 14$ grid). Best validation MSE is an optimistic best-of-$N$ statistic.}
+\label{tab:davis_ablation}
+\begin{tabular}{lrrrrrr}
+\toprule
+Model & Params & Test MSE $\downarrow$ & Test CI $\uparrow$ & Spearman $\uparrow$ & Pearson $\uparrow$ & Best Val MSE (best-of-$N$) \\
+\midrule
+Baseline (1D-CNN) & \BaseParams & \BaseDavisMSE & \BaseDavisCI & \BaseDavisSpearman & \BaseDavisPearson & \BaseBestValMSE\ ($N=\BaseEpochsLogged$) \\
+ESM-2 (Mean-Pooled) & \EsmParams & \EsmDavisMSE & \EsmDavisCI & \EsmDavisSpearman & \EsmDavisPearson & \EsmBestValMSE\ ($N=\EsmEpochsLogged$) \\
+\midrule
+Constant-train-mean & -- & \ConstMeanMSE & -- & -- & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{table*}

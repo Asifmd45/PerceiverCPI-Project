@@ -1,0 +1,30 @@
+\begin{table*}[t]
+\centering
+\caption{Paired bootstrap differences ($\text{ESM-2} - \text{Baseline}$, 2{,}000 resamples, seed 42) across resampling schemes.}
+\label{tab:bootstrap}
+\begin{tabular}{llrrr}
+\toprule
+Scheme & Metric & Boot Mean Diff & 95\% CI & \% ESM-2 Favored \\
+\midrule
+Two-way cluster ($82\times 14$) & MSE & +0.0596 & [-0.0195, +0.1733] & 7.8\% \\
+ & CI & +0.0402 & [-0.0527, +0.1632] & 77.3\% \\
+ & Spearman & +0.0558 & [-0.0811, +0.2166] & 76.4\% \\
+ & Pearson & +0.0415 & [-0.0979, +0.1749] & 72.9\% \\
+\midrule
+Protein cluster ($n=82$) & MSE & +0.0604 & [-0.0069, +0.1487] & 4.4\% \\
+ & CI & +0.0280 & [-0.0198, +0.0745] & 87.4\% \\
+ & Spearman & +0.0421 & [-0.0308, +0.1138] & 87.2\% \\
+ & Pearson & +0.0335 & [-0.0620, +0.1279] & 75.0\% \\
+\midrule
+Compound cluster ($n=14$) & MSE & +0.0615 & [+0.0158, +0.1072] & 0.4\% \\
+ & CI & +0.0405 & [-0.0279, +0.1559] & 83.9\% \\
+ & Spearman & +0.0560 & [-0.0448, +0.1878] & 82.5\% \\
+ & Pearson & +0.0411 & [-0.0389, +0.1445] & 81.5\% \\
+\midrule
+Pair-level (naive) & MSE & +0.0610 & [+0.0188, +0.1057] & 0.3\% \\
+ & CI & +0.0293 & [-0.0148, +0.0734] & 91.0\% \\
+ & Spearman & +0.0440 & [-0.0239, +0.1125] & 90.5\% \\
+ & Pearson & +0.0325 & [-0.0349, +0.1015] & 81.1\% \\
+\bottomrule
+\end{tabular}
+\end{table*}

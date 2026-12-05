@@ -1,0 +1,11 @@
+\section{Experimental Setup}
+\textbf{Dataset and Splits.} Experiments used the Davis kinase dataset~\cite{davis2011comprehensive} under the novel-pair fold~0 split: \DavisTrainN{} training pairs (\DavisTrainProts{} proteins, \DavisTrainComps{} compounds), \DavisValN{} validation pairs (\DavisTrainProts{} proteins, \DavisTrainComps{} compounds), and \DavisTestN{} test pairs forming a complete \DavisTestProteins{} proteins $\times$ \DavisTestCompounds{} compounds grid unseen during training. As shown in Fig.~\ref{fig:label_hist}, \BinFloorN{} of \DavisTestN{} test pairs (\BinFloorPct\%) sit at the $\mathrm{p}K_d = 5.0$ censoring floor. For context, we also reproduced single-fold baselines on KIBA (\ReproKIBAN{} test pairs), Metz (\ReproMetzN{} test pairs), and cross-domain Davis $\rightarrow$ PDBbind (\ReproPdbbindN{} test pairs)~\cite{tang2014kiba,metz2011metz,liu2015pdbbind}.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/fig5_label_histogram.pdf}
+  \caption{Measured $\mathrm{p}K_d$ distribution on the Davis novel-pair fold~0 test set ($n=\DavisTestN$). The $\mathrm{p}K_d = 5.0$ censoring floor accounts for \BinFloorN{} pairs (\BinFloorPct\%).}
+  \label{fig:label_hist}
+\end{figure}
+
+\textbf{Training Configuration and Logs.} Both Davis runs used batch size~\BaseBatchSize, dropout~\BaseDropout, \BaseFolds{} fold, ensemble size~\BaseEnsemble, and random seeds \BaseSeed{} (\texttt{seed} and \texttt{pytorch\_seed}), with a requested budget of \RequestedEpochs{} epochs (versus \PaperFolds{} folds, \PaperEnsemble-model ensembles, and \PaperEpochs{} epochs in the original Perceiver CPI paper~\cite{nguyen2023perceiver}). In the training logs, the baseline's last run recorded \BaseEpochsLogged{} epochs (ending at Epoch~47 without a logged elapsed time; \TODO{Davis baseline elapsed time is UNVERIFIED}), whereas the ESM-2 run logged all \EsmEpochsLogged{} epochs in \EsmElapsedTime{}. Both runs executed on CUDA (\TODO{Specific GPU model name is UNVERIFIED; logs record cuda only}). Validation logs recorded MSE only; validation CI and Spearman were not logged (\TODO{Validation CI and Spearman are not recorded in verbose.log}).

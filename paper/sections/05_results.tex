@@ -1,0 +1,44 @@
+\section{Results}
+\textbf{Baseline Reproduction Context.} Table~\ref{tab:reproduction} places our reduced-budget single-fold baselines alongside the original 5-fold, 3-model ensemble paper results~\cite{nguyen2023perceiver}. On Davis fold~0, our baseline achieved test MSE~\ReproDavisOursMSE{} and CI~\ReproDavisOursCI{} (versus \ReproDavisPaperMSE{} MSE and \ReproDavisPaperCI{} CI in the original paper). Larger gaps appeared on KIBA (MSE~\ReproKIBAOursMSE{} vs.\ \ReproKIBAPaperMSE{}) and Metz (MSE~\ReproMetzOursMSE{} vs.\ \ReproMetzPaperMSE{}), and cross-domain Davis $\rightarrow$ PDBbind transfer remained near random ranking (CI~\ReproPdbbindOursCI{} vs.\ \ReproPdbbindPaperCI{}). Thus, these single-fold runs represent reduced-budget reproductions rather than full-budget matches.
+
+\input{tables/t1_reproduction_vs_paper}
+
+\textbf{Davis Ablation: Comparable Accuracy with Fewer Parameters.} Table~\ref{tab:davis_ablation} summarizes the Davis fold~0 ablation. Replacing the 1D-CNN with frozen ESM-2 (35M) reduced trainable parameters from \BaseParams{} to \EsmParams{} (\ParamReductionPct\% reduction). ESM-2 yielded higher point estimates for test CI (\EsmDavisCI{} vs.\ \BaseDavisCI{}) and Spearman correlation (\EsmDavisSpearman{} vs.\ \BaseDavisSpearman{}), slightly higher test MSE (\EsmDavisMSE{} vs.\ \BaseDavisMSE{}), and lower best-of-$N$ validation MSE (\EsmBestValMSE{} at epoch~\EsmBestValEpoch{} vs.\ \BaseBestValMSE{} at epoch~\BaseBestValEpoch{}; Fig.~\ref{fig:val_curves}). Notably, ESM-2's test MSE (\EsmDavisMSE) essentially matches a constant predictor that outputs the training mean (\ConstMeanMSE), whereas the baseline's MSE (\BaseDavisMSE) is lower. Figure~\ref{fig:pred_vs_meas} shows that ESM-2 produced a wider prediction spread (std~\EsmDavisPredStd{} vs.\ \BaseDavisPredStd{}), whereas the baseline clustered tightly near the $\mathrm{p}K_d = 5.0$ floor.
+
+\input{tables/t2_davis_ablation}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/fig4_val_mse_curves.pdf}
+  \caption{Validation MSE trajectories from the last logged run per model (\BaseEpochsLogged{} epochs for baseline, \EsmEpochsLogged{} epochs for ESM-2).}
+  \label{fig:val_curves}
+\end{figure}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig2_pred_vs_measured.pdf}
+  \caption{Predicted versus measured $\mathrm{p}K_d$ on Davis novel-pair fold~0 ($n=\DavisTestN$) for Baseline (1D-CNN) and ESM-2 (Mean-Pooled).}
+  \label{fig:pred_vs_meas}
+\end{figure*}
+
+\textbf{Cluster Bootstrap Uncertainty.} Because pairs share proteins and compounds, naive pair-level resampling understates uncertainty. Under the two-way cluster bootstrap (Fig.~\ref{fig:forest}, Table~\ref{tab:bootstrap}), all 95\% confidence intervals for ESM-2 minus baseline span zero: $\Delta\text{MSE}=\BootTwoWayMSEDiff$ [\BootTwoWayMSELow, \BootTwoWayMSEHigh], $\Delta\text{CI}=\BootTwoWayCIDiff$ [\BootTwoWayCILow, \BootTwoWayCIHigh], and $\Delta\text{Spearman}=\BootTwoWaySpearmanDiff$ [\BootTwoWaySpearmanLow, \BootTwoWaySpearmanHigh]. Thus, the two encoders are comparable and not distinguishable in this setting.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/fig1_forest_diffs.pdf}
+  \caption{Paired differences (ESM-2 minus Baseline) with 95\% bootstrap confidence intervals under two-way clustering (\DavisTestProteins $\times$ \DavisTestCompounds) versus naive pair-level resampling.}
+  \label{fig:forest}
+\end{figure}
+
+\input{tables/t4_bootstrap}
+
+\textbf{Label-Bin and Per-Protein Breakdown.} Table~\ref{tab:label_bins} and Fig.~\ref{fig:protein_bins} explain the trade-off between MSE and ranking metrics. On the \BinFloorN{} floor pairs ($\mathrm{p}K_d = 5.0$), ESM-2's wider prediction spread increased MSE (\BinFloorEsmMSE{} vs.\ \BinFloorBaseMSE{}), whereas on the \BinHighN{} strong-binder pairs ($\mathrm{p}K_d > 7.0$), ESM-2 had lower MSE (\BinHighEsmMSE{} vs.\ \BinHighBaseMSE{}). Across individual test proteins (Fig.~\ref{fig:protein_bins}, left), ESM-2 had lower MSE on \ProtEsmWinCount{} of \DavisTestProteins{} targets (\ProtEsmWinPct\%), which becomes \ProtEsmWinColCount{} of \ProtColTotal{} (\ProtEsmWinColPct\%) when collapsing the \RetVariantCount{} \texttt{RET} variants---a near-tie.
+
+\input{tables/t3_label_bins}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig3_protein_and_bins.pdf}
+  \caption{Left: sorted per-protein MSE differences (ESM-2 minus Baseline) across the \DavisTestProteins{} test proteins, with the \RetVariantCount{} \texttt{RET} variants flagged. Right: MSE breakdown across measured $\mathrm{p}K_d$ bins.}
+  \label{fig:protein_bins}
+\end{figure*}
